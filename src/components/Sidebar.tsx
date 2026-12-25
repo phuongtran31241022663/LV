@@ -177,13 +177,13 @@ export function Sidebar({
 
       {/*
         Drawer trượt mượt (250ms):
-        - màn hẹp (< lg): đặt bên phải cho thuận tay phải khi dùng điện thoại màn hình dọc.
+        - màn hẹp (< lg): mở phủ từ bên trái.
         - màn rộng (lg+): đẩy nội dung từ bên trái, ẩn hoàn toàn khi đóng.
       */}
       <div
         inert={!open}
-        className={`fixed inset-y-0 right-0 z-50 w-72 max-w-[85vw] transition-[transform,visibility,width] duration-250 ease-[var(--ease-out)] lg:static lg:right-auto lg:z-auto lg:max-w-none lg:translate-x-0 lg:overflow-hidden ${
-          open ? "visible translate-x-0 lg:w-72" : "invisible translate-x-full lg:w-0"
+        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] transition-[transform,visibility,width] duration-250 ease-[var(--ease-out)] lg:static lg:z-auto lg:max-w-none lg:translate-x-0 lg:overflow-hidden ${
+          open ? "visible translate-x-0 lg:w-72" : "invisible -translate-x-full lg:w-0"
         }`}
       >
         <aside
@@ -192,7 +192,7 @@ export function Sidebar({
           aria-modal={closeOnSelect ? open : undefined}
           aria-label="Thanh bên"
           tabIndex={closeOnSelect ? -1 : undefined}
-          className={`flex h-full w-72 max-w-[85vw] flex-col border-l border-line bg-panel transition-transform duration-250 ease-[var(--ease-out)] lg:max-w-none lg:border-l-0 lg:border-r ${
+          className={`flex h-full w-72 max-w-[85vw] flex-col border-r border-line bg-panel transition-transform duration-250 ease-[var(--ease-out)] lg:max-w-none ${
             open ? "lg:translate-x-0" : "lg:-translate-x-full"
           }`}
         >
