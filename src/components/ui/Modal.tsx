@@ -159,7 +159,7 @@ export function Toast({
   return (
     <div
       role="status"
-      className="fixed bottom-24 left-1/2 z-50 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-3 rounded-[8px] border border-line-strong bg-fg px-4 py-3 text-sm text-app shadow-lg sm:bottom-6"
+      className="fixed bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+3.5rem)] left-3 right-[72px] z-50 flex items-center justify-between gap-3 rounded-[8px] border border-line-strong bg-fg px-4 py-3 text-sm text-app shadow-lg lg:bottom-6 lg:left-1/2 lg:right-auto lg:max-w-[calc(100vw-24px)] lg:-translate-x-1/2"
     >
       <span>{toast.message}</span>
       {toast.onUndo && (

@@ -2,7 +2,7 @@ import { NO_LOCKOUT, PIN_MAX_ATTEMPTS, loadPinLockout, lockSecondsLeft, register
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { SettingsEntity } from "../domain/entities";
 import { useRepository } from "../data/RepositoryProvider";
-import { onSessionEnd } from "../lib/session";
+import { createLocalSession, hasValidLocalSession, onSessionEnd } from "../lib/session";
 
 type Phase = "checking" | "setup" | "locked" | "unlocked" | "error";
 const PIN_MIN_LENGTH = 4;
@@ -62,7 +62,11 @@ export function LoginGate({ children }: { children: ReactNode }) {
     try {
       const stored = await repository.get("settings", "default");
       setSettings(stored);
-      setPhase(stored?.pinHash && stored.pinSalt ? "locked" : "setup");
+      if (stored?.pinHash && stored.pinSalt) {
+        setPhase(hasValidLocalSession() ? "unlocked" : "locked");
+      } else {
+        setPhase("setup");
+      }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Không đọc được cài đặt PIN.");
       setPhase("error");
@@ -98,7 +102,10 @@ export function LoginGate({ children }: { children: ReactNode }) {
         await repository.put("settings", next);
         setSettings(next);
       }}
-      onSuccess={() => setPhase("unlocked")}
+      onSuccess={() => {
+        createLocalSession();
+        setPhase("unlocked");
+      }}
     />
   );
 }
@@ -188,6 +195,9 @@ function PinForm({
         <button type="submit" disabled={busy} className="h-10 w-full rounded-[8px] bg-action text-sm font-semibold text-on-action hover:bg-action-hover disabled:opacity-45">
           {busy ? "Đang xử lý..." : setup ? "Tạo PIN và mở ứng dụng" : "Mở ứng dụng"}
         </button>
+        <p className="text-center text-xs text-fg-subtle">
+          Thiết bị này sẽ cấp mã phiên cục bộ trong 7 ngày để bạn không phải nhập lại PIN mỗi lần mở. Chọn <strong>Cài đặt → Đăng xuất</strong> để khóa ngay.
+        </p>
       </form>
     </div>
   );

@@ -19,8 +19,14 @@ test("mở lại app và mở khóa PIN khi offline", async ({ page, context }) 
     await navigator.serviceWorker.ready;
   });
   await page.reload();
-  await expect(page.getByRole("button", { name: "Mở ứng dụng" })).toBeVisible({ timeout: 15_000 });
+  // Phiên cục bộ còn hạn 7 ngày: tải lại không phải nhập lại PIN.
+  await expect(mainNavigation).toBeVisible({ timeout: 15_000 });
   await expect(page.evaluate(() => Boolean(navigator.serviceWorker.controller))).resolves.toBe(true);
+
+  // Đăng xuất/khóa thủ công xóa mã phiên và khóa ứng dụng.
+  await page.getByRole("button", { name: "Cài đặt" }).click();
+  await page.getByRole("button", { name: "Đăng xuất" }).click();
+  await expect(page.getByRole("button", { name: "Mở ứng dụng" })).toBeVisible({ timeout: 15_000 });
 
   await context.setOffline(true);
   await page.reload({ waitUntil: "domcontentloaded" });

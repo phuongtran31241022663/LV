@@ -84,7 +84,7 @@ Một chuỗi lặp tối đa 730 lần · tối đa 5 mốc nhắc mỗi Event,
 | BR-21 | Đếm ngược: Task chỉ ngày → 00:00 ngày hôm sau; Task có giờ → đúng giờ hạn; Event cả ngày → 00:00 ngày diễn ra; Event có giờ → đúng giờ bắt đầu; Task quá hạn hiển thị thời gian đã quá hạn; Event đã bắt đầu, Task đã xong không hiển thị; Countdown không thay thế Reminder. |
 | BR-22 | Ma trận Eisenhower: hai thuộc tính "Quan trọng" và "Khẩn cấp" do người dùng tự đánh dấu trên từng Task (không tự suy ra từ hạn). |
 | BR-23 | Ngoài phạm vi: khách mời và phản hồi lời mời, Google Meet, tệp đính kèm, chia sẻ/phân quyền Calendar, thông báo web/email. |
-| BR-24 | PIN cục bộ khóa giao diện và ngăn truy cập thông thường trên thiết bị; không phải tài khoản hay lớp bảo mật phía máy chủ. Tài khoản Google chỉ dùng để liên kết đồng bộ, không dùng đăng nhập LichViet. Chốt 18/12/2026. |
+| BR-24 | PIN cục bộ khóa giao diện và ngăn truy cập thông thường trên thiết bị; không phải tài khoản hay lớp bảo mật phía máy chủ. Sau khi mở khóa, thiết bị cấp mã phiên cục bộ ngẫu nhiên hạn 7 ngày (không lưu PIN gốc/hash/token Google) và xóa khi người dùng chọn Đăng xuất/Khóa. Tài khoản Google chỉ dùng để liên kết đồng bộ, không dùng đăng nhập LichViet. Cập nhật 25/12/2026. |
 
 ## 7. Đăng nhập
 

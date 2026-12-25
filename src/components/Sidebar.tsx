@@ -1,12 +1,8 @@
 import {
-  Activity,
-  Calendar as CalendarIcon,
   Check,
-  CheckSquare,
   ChevronLeft,
   ChevronRight,
   PanelLeftClose,
-  Timer,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -20,6 +16,7 @@ import {
   startOfWeek,
 } from "../lib/date";
 import { TONE_STYLES, type CalendarGroup } from "../lib/calendars";
+import { PRIMARY_NAV } from "../lib/navigation";
 import type { AppSection } from "./TopHeader";
 
 type Props = {
@@ -40,20 +37,6 @@ type Props = {
   countdownCount: number;
   inProgressActivities: number;
 };
-
-/** Mỗi mục điều hướng một màu riêng (pastel theo khu vực) để thấy rõ mục đang chọn. */
-const NAV: {
-  id: AppSection;
-  label: string;
-  icon: typeof CalendarIcon;
-  active: string;
-  badge: string;
-}[] = [
-  { id: "calendar", label: "Lịch", icon: CalendarIcon, active: "bg-cal-blue-soft text-cal-blue", badge: "bg-cal-blue text-on-action" },
-  { id: "tasks", label: "Công việc", icon: CheckSquare, active: "bg-cal-green-soft text-cal-green", badge: "bg-cal-green text-on-action" },
-  { id: "countdown", label: "Đếm ngược", icon: Timer, active: "bg-cal-amber-soft text-cal-amber", badge: "bg-cal-amber text-on-action" },
-  { id: "activity", label: "Hoạt động", icon: Activity, active: "bg-cal-pink-soft text-cal-pink", badge: "bg-cal-pink text-on-action" },
-];
 
 export function Sidebar({
   open,
@@ -226,7 +209,7 @@ export function Sidebar({
 
           <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 pb-4">
             <nav className="space-y-1" aria-label="Điều hướng chính">
-              {NAV.map((item) => {
+              {PRIMARY_NAV.map((item) => {
                 const Icon = item.icon;
                 const active = section === item.id;
                 const badge = badges[item.id];

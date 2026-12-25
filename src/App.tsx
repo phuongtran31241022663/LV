@@ -5,8 +5,7 @@ import { EventFormDialog, type EventDialogState } from "./components/calendar/Ev
 import { CalendarGrid } from "./components/calendar/CalendarGrid";
 import { CalendarToolbar } from "./components/calendar/CalendarToolbar";
 import { DetailPanel, DetailPanelDrawer, ItemDetailDrawer, type CalendarSelectedItem } from "./components/calendar/DetailPanel";
-import { Fab } from "./components/Fab";
-import { ProfileModal } from "./components/ProfileModal";
+import { MobileFloatingNav } from "./components/MobileFloatingNav";
 import { SettingsWorkspace } from "./components/settings/SettingsWorkspace";
 import { Sidebar } from "./components/Sidebar";
 import { TaskFormDialog, type TaskDialogState } from "./components/tasks/TaskFormDialog";
@@ -117,9 +116,7 @@ function Workspace({ settingsStore }: { settingsStore: ReturnType<typeof useSett
   const [pendingMove, setPendingMove] = useState<{ input: SeriesInput; occurrenceDate: string } | null>(null);
   const [resumeActivitiesOpen, setResumeActivitiesOpen] = useState(false);
   const resumePromptShown = useRef(false);
-  const [profileOpen, setProfileOpen] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
-  const searchRef = useRef<HTMLInputElement>(null);
   const google = useGoogleIntegration({
     repository,
     settings,
@@ -276,36 +273,6 @@ function Workspace({ settingsStore }: { settingsStore: ReturnType<typeof useSett
   function openCreateEvent(dateKey = toKey(cursor), startMinutes?: number) {
     setEventDialog({ mode: "create", dateKey, startMinutes });
   }
-  function quickCreate() {
-    if (section === "tasks") setTaskDialog({ mode: "create" });
-    else if (section === "activity") document.getElementById("activity-title")?.focus();
-    else openCreateEvent();
-  }
-  const quickCreateRef = useRef(quickCreate);
-  quickCreateRef.current = quickCreate;
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) {
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-          e.preventDefault();
-          searchRef.current?.focus();
-        }
-        return;
-      }
-      const target = e.target as HTMLElement | null;
-      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
-      if (document.querySelector("dialog[open], [role=\"dialog\"]")) return;
-      if (e.key.toLowerCase() === "n") {
-        e.preventDefault();
-        quickCreateRef.current();
-      } else if (e.key === "/") {
-        e.preventDefault();
-        searchRef.current?.focus();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, []);
   function openCountdownItem(item: CountdownItem) {
     if (item.kind === "task") {
       const task = taskStore.tasks.find((entry) => entry.id === item.id);
@@ -496,6 +463,7 @@ function Workspace({ settingsStore }: { settingsStore: ReturnType<typeof useSett
             onToday={() => setCursor(today)}
             showDetails={calendarDetailsOpen}
             onToggleDetails={() => setCalendarDetailsOpen((open) => !open)}
+            onCreateEvent={() => openCreateEvent()}
           />
           <main id="main" className="flex min-h-0 flex-1">
             <CalendarGrid
@@ -607,6 +575,7 @@ function Workspace({ settingsStore }: { settingsStore: ReturnType<typeof useSett
         calendars={calendarStore.calendars}
         onAddCalendar={() => setCalendarDialog({})}
         onEditCalendar={(calendar) => setCalendarDialog({ initial: calendar })}
+        onToggleCalendar={calendarStore.toggleCalendar}
         onExport={() => void handleExport()}
         onImportFile={(file) => void handleImportFile(file)}
         googleConfigured={google.configured}
@@ -620,34 +589,36 @@ function Workspace({ settingsStore }: { settingsStore: ReturnType<typeof useSett
         driveError={google.driveError}
         driveLastSyncAt={google.driveLastSyncAt}
         onDriveSync={google.driveSync}
+        onLogout={() => lockSession()}
       />
     );
   };
 
   return (
     <div className="flex h-dvh min-w-0 bg-app text-fg">
-      <Sidebar
-        open={sidebarOpen}
-        onToggle={() => setSidebarOpen((open) => !open)}
-        onClose={() => setSidebarOpen(false)}
-        closeOnSelect={!isDesktop}
-        section={section}
-        onSelectSection={setSection}
-        cursor={cursor}
-        today={today}
-        weekStart={settings.weekStart}
-        onPickDate={setCursor}
-        calendars={calendarStore.calendars}
-        onToggleCalendar={calendarStore.toggleCalendar}
-        taskCount={taskStore.tasks.filter((task) => task.parentId === null && !task.done).length}
-        countdownCount={countdownItems.length}
-        inProgressActivities={activeActivities}
-      />
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      {isDesktop && (
+        <Sidebar
+          open={sidebarOpen}
+          onToggle={() => setSidebarOpen((open) => !open)}
+          onClose={() => setSidebarOpen(false)}
+          closeOnSelect={false}
+          section={section}
+          onSelectSection={setSection}
+          cursor={cursor}
+          today={today}
+          weekStart={settings.weekStart}
+          onPickDate={setCursor}
+          calendars={calendarStore.calendars}
+          onToggleCalendar={calendarStore.toggleCalendar}
+          taskCount={taskStore.tasks.filter((task) => task.parentId === null && !task.done).length}
+          countdownCount={countdownItems.length}
+          inProgressActivities={activeActivities}
+        />
+      )}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
         <TopHeader
           search={search}
           onSearchChange={setSearch}
-          searchRef={searchRef}
           themeMode={themeMode}
           onCycleTheme={() => {
             const next = nextThemeMode(themeMode);
@@ -659,7 +630,6 @@ function Workspace({ settingsStore }: { settingsStore: ReturnType<typeof useSett
           section={section}
           onSelectSection={setSection}
           trashCount={trashCount}
-          onOpenProfile={() => setProfileOpen(true)}
           nextItem={nextItem}
           reminders={reminderItems}
           now={now}
@@ -766,16 +736,6 @@ function Workspace({ settingsStore }: { settingsStore: ReturnType<typeof useSett
           onClose={() => setCalendarDialog(null)}
         />
       )}
-      <ProfileModal
-        open={profileOpen}
-        accounts={settings.linkedAccounts}
-        defaultEmail={settings.defaultAccountEmail}
-        onOpenSettings={() => setSection("settings")}
-        onLogout={() => {
-          lockSession();
-        }}
-        onClose={() => setProfileOpen(false)}
-      />
       <Modal
         open={resumeActivitiesOpen && activeActivities > 0}
         onClose={() => setResumeActivitiesOpen(false)}
@@ -859,9 +819,16 @@ function Workspace({ settingsStore }: { settingsStore: ReturnType<typeof useSett
         onConfirm={() => handleDeleteConfirm()}
         onCancel={() => setPendingDelete(null)}
       />
-      <Fab
-        label={section === "tasks" ? "Tạo công việc" : section === "activity" ? "Ghi nhận hoạt động" : "Tạo sự kiện"}
-        onClick={quickCreate}
+      <MobileFloatingNav
+        section={section}
+        onSelectSection={setSection}
+        badges={{
+          tasks: taskStore.tasks.filter((task) => task.parentId === null && !task.done).length,
+          countdown: countdownItems.length,
+          activity: activeActivities,
+        }}
+        search={search}
+        onSearchChange={setSearch}
       />
       <Toast toast={toast} onDismiss={() => setToast(null)} />
     </div>

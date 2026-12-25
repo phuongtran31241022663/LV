@@ -161,7 +161,7 @@ Mã `FR-<NHÓM>-<số>`. Ưu tiên (Must/Should/Could) là đề xuất, chưa �
 |---|---|---|---|
 | FR-SET-001 | Chọn chủ đề Light / Dark / System (mặc định System); giữ sau khi đóng và mở lại app. | SET-01 | Must |
 | FR-SET-002 | Mặc định: Tiếng Việt, dd/MM/yyyy, 24 giờ, tuần bắt đầu Thứ Hai, múi giờ Asia/Ho_Chi_Minh. | SET-02 | Must |
-| FR-SET-003 | Mở khóa bằng PIN cục bộ và khóa lại khi người dùng chọn khóa/đăng xuất; tài khoản Google chỉ dùng để liên kết dữ liệu. | SET-03 | Must |
+| FR-SET-003 | Mở khóa bằng PIN cục bộ (cấp mã phiên cục bộ ngẫu nhiên hạn 7 ngày trong `localStorage`, không lưu PIN/token Google) và xóa phiên khi người dùng chọn khóa/đăng xuất; tài khoản Google chỉ dùng để liên kết dữ liệu. | SET-03 | Must |
 | FR-SET-004 | Sau khi đăng xuất, các bản ghi Activity In Progress vẫn được giữ nguyên. | SET-03 | Must |
 | FR-SET-005 | Khi chưa mở khóa bằng PIN thì không truy cập được dữ liệu lịch, Task và Activity. | SET-03 | Must |
 
@@ -179,14 +179,14 @@ Mã `FR-<NHÓM>-<số>`. Ưu tiên (Must/Should/Could) là đề xuất, chưa �
 
 | Mã | Yêu cầu | Story | Ưu tiên |
 |---|---|---|---|
-| FR-UX-001 | Nút tạo mới dạng FAB góc dưới phải; mờ (opacity 0,3) khi hover nhưng vẫn bấm được; hiển thị phím tắt N. | — | Should |
-| FR-UX-002 | Phím tắt: N tạo theo mục đang xem (Lịch → Event, Công việc → Task, Hoạt động → focus ô tên); "/" hoặc Ctrl/Cmd+K focus ô tìm kiếm. | — | Should |
+| FR-UX-001 | Bỏ nút tạo mới dạng FAB nổi; chuyển nút "Tạo sự kiện" vào toolbar Lịch (`CalendarToolbar`), giữ nguyên nút tạo trong Công việc/Hoạt động. | — | Should |
+| FR-UX-002 | Đã bỏ phím tắt toàn cục (`N`, `/`, `Ctrl/Cmd+K`) và nhãn phím tắt trên giao diện theo quyết định ngày 25/12/2026; vẫn giữ `Esc`/`Tab` cho hộp thoại và popover truy cập (a11y). | — | Should |
 | FR-UX-003 | Top header có chip đếm ngược mục sắp tới sớm nhất (Event + Task) dạng "2 ngày 03:12:45", cập nhật mỗi giây; bấm chip mở chi tiết mục; mục sớm nhất (chưa quá hạn) được làm nổi bật trong mục Đếm ngược. | — | Should |
 | FR-UX-004 | Biểu tượng chuông mở popover liệt kê mục quá hạn/sắp tới; bấm để mở mục. | — | Should |
 | FR-UX-005 | Ô tìm kiếm chung lọc Event, Task và Activity theo tiêu đề hoặc ghi chú, giữ kết quả phù hợp với mục đang xem. | — | Should |
 | FR-UX-005 | Chỉ báo mạng: biểu tượng wifi; mất mạng thật hoặc bấm giả lập thì đổi đỏ "Mất mạng". | — | Could |
-| FR-UX-006 | Thứ tự biểu tượng bên phải top header (trái → phải): mất mạng, chủ đề, thông báo, thùng rác, hồ sơ, cài đặt. | — | Could |
-| FR-UX-007 | Drawer/Sidebar: nút menu luôn có, nút X + Esc/lớp phủ ở màn hẹp; trượt 250 ms; màn rộng đẩy nội dung và nhớ trạng thái; mục đang chọn tô nền pastel + chữ đậm; badge đếm màu riêng. | — | Should |
+| FR-UX-006 | Thứ tự biểu tượng bên phải top header (trái → phải): mất mạng, chủ đề, thông báo, thùng rác, cài đặt (đã bỏ nút hồ sơ ngày 25/12/2026; nút Đăng xuất chuyển vào Cài đặt). | — | Could |
+| FR-UX-007 | Desktop (`lg+`) có Sidebar trái thu gọn được (nút menu, trượt 250 ms, đẩy nội dung và nhớ trạng thái; mục đang chọn tô nền pastel + chữ đậm; badge đếm màu riêng). Mobile/tablet (`< lg`) bỏ Sidebar và nút menu; dưới cùng là Floating Search Bar full ngang, ngay phía trên sát mép phải là nút điều hướng nổi gọn (không dấu chevron, trượt dọc chuyển mục ngay lập tức, dùng chung `PRIMARY_NAV` với Sidebar); bật/ẩn lịch cũng có trong Cài đặt → Lịch của tôi. | — | Should |
 | FR-UX-008 | Dưới tiêu đề lịch hiển thị "Tuần N" (ISO); chế độ Ngày hiển thị "Thứ sáu, 11/12/2026". | — | Could |
 | FR-UX-009 | Kéo-thả Event trên lịch để đổi thời gian; có snackbar hoàn tác. | — | Should |
 | FR-UX-010 | Màn Cài đặt: sidebar nhóm cài đặt bên trái, nội dung bên phải. | — | Should |

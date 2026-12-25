@@ -8,7 +8,6 @@ import {
   Sun,
   Timer,
   Trash2,
-  User,
   WifiOff,
   Wifi,
   X,
@@ -23,7 +22,6 @@ export type AppSection = "calendar" | "tasks" | "countdown" | "activity" | "tras
 type Props = {
   search: string;
   onSearchChange: (v: string) => void;
-  searchRef: React.RefObject<HTMLInputElement | null>;
   themeMode: ThemeMode;
   onCycleTheme: () => void;
   drawerOpen: boolean;
@@ -31,7 +29,6 @@ type Props = {
   section: AppSection;
   onSelectSection: (s: AppSection) => void;
   trashCount: number;
-  onOpenProfile: () => void;
   /** Mục sắp tới sớm nhất (Event hoặc Task chưa quá hạn). */
   nextItem: CountdownItem | null;
   /** Danh sách cho chuông thông báo (đã quá hạn + sắp tới). */
@@ -58,7 +55,6 @@ function kindClass(kind: CountdownItem["kind"]) {
 export function TopHeader({
   search,
   onSearchChange,
-  searchRef,
   themeMode,
   onCycleTheme,
   drawerOpen,
@@ -66,7 +62,6 @@ export function TopHeader({
   section,
   onSelectSection,
   trashCount,
-  onOpenProfile,
   nextItem,
   reminders,
   now,
@@ -107,31 +102,30 @@ export function TopHeader({
   }, [bellOpen]);
 
   return (
-    <header className="relative z-30 flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-line bg-app px-3 py-2 md:h-14 md:flex-nowrap md:py-0 lg:px-4">
-      {/* Trái: mở/đóng drawer + tìm kiếm */}
-      <div className="flex w-full min-w-0 items-center gap-2 md:w-auto md:flex-none">
+    <header className="relative z-30 flex h-14 shrink-0 items-center gap-2 border-b border-line bg-app px-3 lg:px-4">
+      {/* Desktop: nút thu gọn sidebar + tìm kiếm (mobile chuyển xuống floating search bar đáy màn) */}
+      <div className="hidden items-center gap-2 lg:flex lg:flex-none">
         <button
           type="button"
           onClick={onToggleDrawer}
           aria-label={drawerOpen ? "Đóng thanh bên" : "Mở thanh bên"}
           aria-expanded={drawerOpen}
-          className={`${iconBtn} text-fg-muted hover:bg-panel hover:text-fg`}
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-action/30 bg-panel text-fg-muted transition-colors hover:border-action/65 hover:bg-panel hover:text-fg pointer-coarse:h-11 pointer-coarse:w-11"
         >
           <Menu className="h-5 w-5" />
         </button>
 
-        <div className="relative min-w-0 flex-1 md:w-72 md:flex-none">
+        <div className="relative w-72 flex-none">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-subtle" />
           <input
-            ref={searchRef}
             type="search"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             aria-label="Tìm sự kiện, công việc hoặc hoạt động"
             placeholder="Tìm sự kiện, công việc…"
-            className="h-11 w-full rounded-[8px] border border-line-control bg-panel pl-9 pr-16 text-sm text-fg placeholder:text-fg-subtle focus:border-action focus:bg-app sm:h-9 pointer-coarse:h-11"
+            className="h-9 w-full rounded-[8px] border border-line-control bg-panel pl-9 pr-9 text-sm text-fg placeholder:text-fg-subtle focus:border-action focus:bg-app pointer-coarse:h-11"
           />
-          {search ? (
+          {search && (
             <button
               type="button"
               onClick={() => onSearchChange("")}
@@ -140,10 +134,6 @@ export function TopHeader({
             >
               <X className="h-3.5 w-3.5" />
             </button>
-          ) : (
-            <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded-[4px] border border-line bg-app px-2 py-1 font-sans text-xs font-semibold text-fg-subtle sm:block">
-              Ctrl K
-            </kbd>
           )}
         </div>
       </div>
@@ -300,16 +290,6 @@ export function TopHeader({
               {trashCount > 99 ? "99+" : trashCount}
             </span>
           )}
-        </button>
-
-        <button
-          type="button"
-          onClick={onOpenProfile}
-          title="Hồ sơ"
-          aria-label="Hồ sơ"
-          className={`${iconBtn} bg-cal-blue-soft text-cal-blue hover:opacity-90`}
-        >
-          <User className="h-4 w-4" />
         </button>
 
         <button

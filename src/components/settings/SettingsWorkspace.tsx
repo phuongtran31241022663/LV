@@ -1,4 +1,4 @@
-import { Bell, Calendar as CalendarIcon, Database, Download, Palette, Pencil, Plus, RefreshCw, Upload } from "lucide-react";
+import { Bell, Calendar as CalendarIcon, Check, Database, Download, LogOut, Palette, Pencil, Plus, RefreshCw, Upload } from "lucide-react";
 import { cloneElement, isValidElement, useId, useState, type ReactNode } from "react";
 import { TONE_STYLES, type CalendarGroup } from "../../lib/calendars";
 import type { AppSettings, DefaultView } from "../../lib/settingsStore";
@@ -79,6 +79,7 @@ export function SettingsWorkspace({
   calendars,
   onAddCalendar,
   onEditCalendar,
+  onToggleCalendar,
   onExport,
   onImportFile,
   googleConfigured,
@@ -92,6 +93,7 @@ export function SettingsWorkspace({
   driveError,
   driveLastSyncAt,
   onDriveSync,
+  onLogout,
 }: {
   settings: AppSettings;
   onUpdate: (patch: Partial<AppSettings>) => void;
@@ -100,6 +102,7 @@ export function SettingsWorkspace({
   calendars: CalendarGroup[];
   onAddCalendar: () => void;
   onEditCalendar: (calendar: CalendarGroup) => void;
+  onToggleCalendar: (id: string) => void;
   onExport: () => void;
   onImportFile: (file: File) => void;
   googleConfigured: boolean;
@@ -113,6 +116,7 @@ export function SettingsWorkspace({
   driveError: string | null;
   driveLastSyncAt: number | null;
   onDriveSync: () => void;
+  onLogout: () => void;
 }) {
   const [group, setGroup] = useState<Group>("appearance");
   const [disconnectEmail, setDisconnectEmail] = useState<string | null>(null);
@@ -227,6 +231,16 @@ export function SettingsWorkspace({
                     checked={settings.showTaskLayer}
                     onChange={(v) => onUpdate({ showTaskLayer: v })}
                   />
+                </Row>
+                <Row title="Khóa ứng dụng" hint="Xóa mã phiên cục bộ và yêu cầu nhập lại PIN.">
+                  <button
+                    type="button"
+                    onClick={onLogout}
+                    className="inline-flex h-10 items-center gap-2 rounded-[8px] border border-alert/40 px-3 text-xs font-semibold text-alert hover:bg-alert/10"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    Đăng xuất
+                  </button>
                 </Row>
               </div>
             </>
@@ -347,9 +361,25 @@ export function SettingsWorkspace({
                     className="flex items-center justify-between gap-3 rounded-[8px] border border-line bg-panel p-3"
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className={`h-3 w-3 shrink-0 rounded-full ${TONE_STYLES[calendar.tone].dot}`} />
+                      <button
+                        type="button"
+                        role="checkbox"
+                        aria-checked={!calendar.hidden}
+                        aria-label={calendar.hidden ? `Hiện lịch ${calendar.name}` : `Ẩn lịch ${calendar.name}`}
+                        onClick={() => onToggleCalendar(calendar.id)}
+                        className="icon-btn shrink-0 hover:bg-app"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`flex h-4 w-4 items-center justify-center rounded-[4px] ${
+                            !calendar.hidden ? `${TONE_STYLES[calendar.tone].dot} text-on-action` : "border border-line-control"
+                          }`}
+                        >
+                          {!calendar.hidden && <Check className="h-3 w-3" />}
+                        </span>
+                      </button>
                       <div className="min-w-0">
-                        <div className="truncate text-sm font-medium text-fg">{calendar.name}</div>
+                        <div className={`truncate text-sm font-medium ${calendar.hidden ? "text-fg-subtle" : "text-fg"}`}>{calendar.name}</div>
                         {calendar.accountEmail && (
                           <div className="truncate text-xs text-fg-subtle">{calendar.accountEmail}</div>
                         )}

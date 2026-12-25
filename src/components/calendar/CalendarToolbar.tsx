@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, PanelRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, PanelRight, Plus } from "lucide-react";
 import type { DefaultView } from "../../lib/settingsStore";
 
 export const CALENDAR_VIEWS: { id: DefaultView; label: string }[] = [
@@ -19,6 +19,7 @@ export function CalendarToolbar({
   onToday,
   showDetails,
   onToggleDetails,
+  onCreateEvent,
 }: {
   title: string;
   /** Dòng phụ dưới tiêu đề: tuần thứ mấy. */
@@ -30,6 +31,7 @@ export function CalendarToolbar({
   onToday: () => void;
   showDetails: boolean;
   onToggleDetails: () => void;
+  onCreateEvent: () => void;
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line bg-app px-3 py-3 sm:px-4">
@@ -70,6 +72,16 @@ export function CalendarToolbar({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={onCreateEvent}
+          aria-label="Tạo sự kiện"
+          title="Tạo sự kiện"
+          className="inline-flex h-11 items-center gap-1.5 rounded-[8px] bg-action px-3 text-xs font-semibold text-on-action hover:bg-action-hover sm:h-9 pointer-coarse:h-11"
+        >
+          <Plus className="h-4 w-4" />
+          <span>Tạo sự kiện</span>
+        </button>
         <button
           type="button"
           onClick={onToggleDetails}
