@@ -7,6 +7,7 @@ Tất cả thay đổi đáng chú ý được ghi tại file này. Định dạ
 ## [Unreleased]
 
 ### Changed
+- 25/12/2026: `.github/workflows/pages.yml` truyền biến môi trường `VITE_GOOGLE_CLIENT_ID` từ GitHub Actions Repository Variable (`vars.VITE_GOOGLE_CLIENT_ID`) vào bước `npm run build` để triển khai `/LV/`. Chưa kiểm đăng nhập Google thực tế.
 - 24/12/2026: AGENTS.md thêm bảng "việc → đọc gì → chứng minh bằng gì", thứ tự ưu tiên khi nguồn mâu thuẫn, ràng buộc phủ định và rà soát độc lập; sửa cấu trúc thư mục ghi sai.
 - 24/12/2026: thêm `src/docs.consistency.test.ts` (liên kết, đường dẫn trong AGENTS.md, mã yêu cầu, giới hạn BR-07); sửa liên kết hỏng ở ROADMAP; thêm mẫu giao việc và rà soát vào PROMPTS.md.
 - `AGENTS.md`: thêm mục 0 bắt buộc tự phản biện trước khi làm, và yêu cầu dừng để báo cáo sau mỗi nhóm việc.
