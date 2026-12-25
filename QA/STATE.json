@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "cycle": 1,
+  "approvals": {
+    "at": "2026-12-21T15:28:12.767Z",
+    "mode": "ids",
+    "ids": [
+      "QA-002",
+      "QA-006",
+      "QA-010",
+      "QA-011"
+    ]
+  },
+  "acceptedRisks": {},
+  "phases": {
+    "10": {
+      "status": "done",
+      "failedChecks": 0,
+      "startedAt": "2026-12-21T15:13:29.341Z",
+      "completedAt": "2026-12-21T15:17:17.162Z",
+      "note": null
+    },
+    "11": {
+      "status": "done",
+      "failedChecks": 0,
+      "startedAt": "2026-12-21T15:17:27.719Z",
+      "completedAt": "2026-12-21T15:19:23.895Z",
+      "note": null
+    },
+    "12": {
+      "status": "done",
+      "failedChecks": 0,
+      "startedAt": "2026-12-21T15:28:21.117Z",
+      "completedAt": "2026-12-21T15:54:09.026Z",
+      "note": null
+    },
+    "13": {
+      "status": "done",
+      "failedChecks": 0,
+      "startedAt": "2026-12-21T15:54:24.514Z",
+      "completedAt": "2026-12-21T16:00:00.889Z",
+      "note": null
+    },
+    "01": {
+      "status": "done",
+      "failedChecks": 0,
+      "startedAt": "2026-12-21T14:29:43.432Z",
+      "completedAt": "2026-12-21T14:41:48.242Z",
+      "note": null
+    },
+    "02": {
+      "status": "done",
+      "failedChecks": 0,
+      "startedAt": "2026-12-21T14:41:57.019Z",
+      "completedAt": "2026-12-21T14:45:09.854Z",
+      "note": null
+    },
+    "03": {
+      "status": "done",
+      "failedChecks": 0,
+      "startedAt": "2026-12-21T14:45:20.196Z",
+      "completedAt": "2026-12-21T14:50:56.433Z",
+      "note": null
+    },
+    "04": {
+      "status": "done",
+      "failedChecks": 0,
+      "startedAt": "2026-12-21T14:51:06.194Z",
+      "completedAt": "2026-12-21T14:56:52.459Z",
+      "note": null
+    },
+    "05": {
+      "status": "done",
+      "failedChecks": 0,
+      "startedAt": "2026-12-21T14:57:01.675Z",
+      "completedAt": "2026-12-21T14:59:41.495Z",
+      "note": null
+    },
+    "06": {
+      "status": "done",
+      "failedChecks": 0,
+      "startedAt": "2026-12-21T14:59:50.746Z",
+      "completedAt": "2026-12-21T15:01:53.449Z",
+      "note": null
+    },
+    "07": {
+      "status": "done",
+      "failedChecks": 0,
+      "startedAt": "2026-12-21T15:02:06.376Z",
+      "completedAt": "2026-12-21T15:04:19.436Z",
+      "note": null
+    },
+    "08": {
+      "status": "done",
+      "failedChecks": 0,
+      "startedAt": "2026-12-21T15:04:32.007Z",
+      "completedAt": "2026-12-21T15:08:06.525Z",
+      "note": null
+    },
+    "09": {
+      "status": "done",
+      "failedChecks": 0,
+      "startedAt": "2026-12-21T15:08:17.492Z",
+      "completedAt": "2026-12-21T15:13:17.802Z",
+      "note": null
+    }
+  }
+}

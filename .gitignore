@@ -1,0 +1,14 @@
+node_modules
+.agents
+dist
+_pack
+test-results
+playwright-report
+*.log
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+!.env.example
+
+QA/.cache

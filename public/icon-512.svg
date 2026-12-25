@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Lịch Việt">
+  <rect width="512" height="512" rx="112" fill="#5645d4"/>
+  <rect x="104" y="136" width="304" height="272" rx="40" fill="#fff"/>
+  <path d="M104 176a40 40 0 0 1 40-40h224a40 40 0 0 1 40 40v32H104z" fill="#4534b3"/>
+  <rect x="176" y="96" width="28" height="64" rx="14" fill="#fff"/>
+  <rect x="308" y="96" width="28" height="64" rx="14" fill="#fff"/>
+  <g fill="#c8c4be"><circle cx="168" cy="268" r="14"/><circle cx="256" cy="268" r="14"/><circle cx="344" cy="268" r="14"/><circle cx="168" cy="344" r="14"/><circle cx="256" cy="344" r="14"/></g>
+  <circle cx="344" cy="344" r="26" fill="#5645d4"/>
+</svg>

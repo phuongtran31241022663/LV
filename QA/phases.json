@@ -1,0 +1,373 @@
+{
+  "$comment": "Định nghĩa 13 phase của vòng SQA/QC. Chỉ chủ dự án sửa file này. Tiến độ nằm ở QA/STATE.json.",
+  "alwaysForbidden": [
+    "QA/PROTOCOL.md",
+    "QA/phases.json",
+    "QA/roles/**",
+    "QA/STATE.json",
+    "scripts/qa.mjs",
+    "scripts/qa-auto.mjs",
+    "scripts/qa.test.mjs"
+  ],
+  "allowSets": {
+    "audit": [
+      "QA/**",
+      "**/*.test.ts",
+      "**/*.test.tsx",
+      "tests/**",
+      "src/test/**",
+      "docs/07-testing/**",
+      "CHANGELOG.md",
+      "MEMORY.md",
+      "SCRATCHPAD.md",
+      "QUESTIONS.md"
+    ],
+    "testInfra": [
+      "QA/**",
+      "**/*.test.ts",
+      "**/*.test.tsx",
+      "tests/**",
+      "src/test/**",
+      "docs/07-testing/**",
+      "CHANGELOG.md",
+      "MEMORY.md",
+      "SCRATCHPAD.md",
+      "QUESTIONS.md",
+      "vitest.config.ts",
+      "playwright.config.ts",
+      "package.json",
+      "package-lock.json",
+      ".github/**",
+      ".gitignore"
+    ],
+    "remediation": [
+      "**"
+    ]
+  },
+  "phases": [
+    {
+      "id": "01",
+      "title": "QA Lead: Discovery, Risk, Quality Plan",
+      "role": "QA/roles/01-qa-lead.md",
+      "mode": "audit",
+      "allow": "audit",
+      "deliverables": [
+        {
+          "path": "QA/01-PROJECT-BASELINE.md"
+        },
+        {
+          "path": "QA/02-RISK-REGISTER.md"
+        },
+        {
+          "path": "QA/03-QUALITY-PLAN.md"
+        },
+        {
+          "path": "QA/04-ISSUE-TRACKER.md",
+          "minBytes": 300,
+          "trackerHeader": true
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "title": "Requirements & Architecture Auditor",
+      "role": "QA/roles/02-requirements-architecture-auditor.md",
+      "mode": "audit",
+      "allow": "audit",
+      "deliverables": [
+        {
+          "path": "QA/02-REQUIREMENTS-AUDIT.md"
+        },
+        {
+          "path": "QA/02-ARCHITECTURE-AUDIT.md"
+        },
+        {
+          "path": "QA/02-TRACEABILITY-MATRIX.md"
+        },
+        {
+          "path": "QA/02-OPEN-DECISIONS.md",
+          "minBytes": 300
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "title": "Code Quality Reviewer",
+      "role": "QA/roles/03-code-quality-reviewer.md",
+      "mode": "audit",
+      "allow": "audit",
+      "deliverables": [
+        {
+          "path": "QA/03-CODE-QUALITY-REPORT.md"
+        },
+        {
+          "path": "QA/03-TECHNICAL-DEBT.md"
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "title": "Data Integrity & Storage Tester (P0)",
+      "role": "QA/roles/04-data-integrity-tester.md",
+      "mode": "audit",
+      "allow": "testInfra",
+      "deliverables": [
+        {
+          "path": "QA/04-DATA-INTEGRITY-REPORT.md",
+          "vocab": true
+        },
+        {
+          "path": "QA/04-BACKUP-RESTORE-REPORT.md",
+          "vocab": true
+        },
+        {
+          "path": "QA/04-INDEXEDDB-REPORT.md",
+          "vocab": true
+        },
+        {
+          "path": "QA/04-DATA-TESTS.md"
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "npx tsc -b"
+        },
+        {
+          "cmd": "npx vitest run",
+          "env": {
+            "TZ": "Asia/Ho_Chi_Minh"
+          }
+        }
+      ],
+      "noSkips": true
+    },
+    {
+      "id": "05",
+      "title": "Functional QA Engineer",
+      "role": "QA/roles/05-functional-qa.md",
+      "mode": "audit",
+      "allow": "testInfra",
+      "deliverables": [
+        {
+          "path": "QA/05-FUNCTIONAL-TEST-PLAN.md"
+        },
+        {
+          "path": "QA/05-FUNCTIONAL-TEST-CASES.md"
+        },
+        {
+          "path": "QA/05-FUNCTIONAL-TEST-REPORT.md",
+          "vocab": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "npx tsc -b"
+        },
+        {
+          "cmd": "npx vitest run",
+          "env": {
+            "TZ": "Asia/Ho_Chi_Minh"
+          }
+        }
+      ],
+      "noSkips": true
+    },
+    {
+      "id": "06",
+      "title": "Security Tester",
+      "role": "QA/roles/06-security-tester.md",
+      "mode": "audit",
+      "allow": "testInfra",
+      "deliverables": [
+        {
+          "path": "QA/06-SECURITY-ASSESSMENT.md",
+          "vocab": true
+        },
+        {
+          "path": "QA/06-VULNERABILITY-REGISTER.md"
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "title": "Reliability & Compatibility Tester",
+      "role": "QA/roles/07-reliability-compatibility-tester.md",
+      "mode": "audit",
+      "allow": "testInfra",
+      "deliverables": [
+        {
+          "path": "QA/07-RELIABILITY-REPORT.md",
+          "vocab": true
+        },
+        {
+          "path": "QA/07-COMPATIBILITY-MATRIX.md",
+          "vocab": true
+        },
+        {
+          "path": "QA/07-RECOVERY-TESTS.md"
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "title": "Performance & Accessibility Auditor",
+      "role": "QA/roles/08-performance-accessibility-auditor.md",
+      "mode": "audit",
+      "allow": "testInfra",
+      "deliverables": [
+        {
+          "path": "QA/08-PERFORMANCE-REPORT.md",
+          "vocab": true
+        },
+        {
+          "path": "QA/08-ACCESSIBILITY-REPORT.md",
+          "vocab": true
+        },
+        {
+          "path": "QA/08-RESPONSIVE-REPORT.md",
+          "vocab": true
+        }
+      ]
+    },
+    {
+      "id": "09",
+      "title": "Test Automation Engineer",
+      "role": "QA/roles/09-test-automation-engineer.md",
+      "mode": "audit",
+      "allow": "testInfra",
+      "deliverables": [
+        {
+          "path": "QA/09-TEST-STRATEGY.md"
+        },
+        {
+          "path": "QA/09-TEST-COVERAGE.md"
+        },
+        {
+          "path": "QA/09-AUTOMATION-REPORT.md",
+          "vocab": true
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "npx tsc -b"
+        },
+        {
+          "cmd": "npx vitest run",
+          "env": {
+            "TZ": "Asia/Ho_Chi_Minh"
+          }
+        },
+        {
+          "cmd": "npx vitest run",
+          "env": {
+            "TZ": "UTC"
+          }
+        }
+      ],
+      "noSkips": true
+    },
+    {
+      "id": "10",
+      "title": "Adversarial QA Reviewer (độc lập)",
+      "role": "QA/roles/10-adversarial-qa-reviewer.md",
+      "mode": "audit",
+      "allow": "audit",
+      "deliverables": [
+        {
+          "path": "QA/10-INDEPENDENT-REVIEW.md",
+          "verdict": true
+        },
+        {
+          "path": "QA/10-MISSED-ISSUES.md"
+        },
+        {
+          "path": "QA/10-FINAL-VERIFICATION.md"
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "title": "QA Lead: Coordination, báo cáo tổng hợp, danh sách đề xuất sửa",
+      "role": "QA/roles/11-qa-lead-coordination.md",
+      "mode": "audit",
+      "allow": "audit",
+      "deliverables": [
+        {
+          "path": "QA/05-FINAL-QUALITY-REPORT.md"
+        },
+        {
+          "path": "QA/04-ISSUE-TRACKER.md",
+          "minBytes": 300,
+          "trackerHeader": true,
+          "trackerNotEmpty": true
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "title": "Remediation (chỉ sửa lỗi đã được chủ dự án duyệt)",
+      "role": "QA/roles/12-remediation.md",
+      "mode": "remediation",
+      "allow": "remediation",
+      "gate": "approvals",
+      "deliverables": [
+        {
+          "path": "QA/12-REMEDIATION-LOG.md"
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "npx tsc -b"
+        },
+        {
+          "cmd": "npx vitest run",
+          "env": {
+            "TZ": "Asia/Ho_Chi_Minh"
+          }
+        },
+        {
+          "cmd": "npx vitest run",
+          "env": {
+            "TZ": "UTC"
+          }
+        }
+      ],
+      "noSkips": true
+    },
+    {
+      "id": "13",
+      "title": "Final Verification & Release Decision",
+      "role": "QA/roles/13-final-verification.md",
+      "mode": "audit",
+      "allow": "audit",
+      "deliverables": [
+        {
+          "path": "QA/13-RELEASE-DECISION.md",
+          "decision": true,
+          "minBytes": 800
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "npx tsc -b"
+        },
+        {
+          "cmd": "npx vitest run",
+          "env": {
+            "TZ": "Asia/Ho_Chi_Minh"
+          }
+        },
+        {
+          "cmd": "npx vitest run",
+          "env": {
+            "TZ": "UTC"
+          }
+        },
+        {
+          "cmd": "npm run build"
+        }
+      ],
+      "noSkips": true
+    }
+  ]
+}

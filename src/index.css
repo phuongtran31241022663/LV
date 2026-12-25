@@ -1,0 +1,123 @@
+@import "@fontsource/be-vietnam-pro/400.css";
+@import "@fontsource/be-vietnam-pro/500.css";
+@import "@fontsource/be-vietnam-pro/600.css";
+@import "@fontsource/be-vietnam-pro/700.css";
+@import "tailwindcss";
+@import "./styles/tokens.css";
+@import "./styles/theme.css";
+
+@layer base {
+  html {
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-width: 320px;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--c-app);
+    color: var(--c-fg);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-serif);
+  }
+
+  /* Không hiện thanh cuộn trong các thành phần con: vẫn cuộn được bằng chuột, bàn phím, cảm ứng. */
+  * {
+    scrollbar-width: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
+  button {
+    cursor: pointer;
+    transition:
+      background-color 250ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 250ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 250ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--c-action);
+    outline-offset: 2px;
+  }
+}
+
+/* Nút chỉ có biểu tượng: vùng chạm tối thiểu 32 px (WCAG 2.5.8), 44 px trên màn hình cảm ứng. */
+@layer components {
+  .icon-btn {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-md);
+  }
+
+  @media (pointer: coarse) {
+    .icon-btn {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+  }
+}
+
+dialog::backdrop {
+  background: var(--c-scrim);
+}
+
+.week-grid-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-action) var(--c-panel);
+}
+
+.week-grid-scrollbar::-webkit-scrollbar {
+  display: block;
+  height: 8px;
+}
+
+.week-grid-scrollbar::-webkit-scrollbar-track {
+  background: var(--c-panel);
+  border-radius: 8px;
+}
+
+.week-grid-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--c-action);
+  border: 2px solid var(--c-panel);
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Chuyển động trượt dùng chung (250ms) */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}

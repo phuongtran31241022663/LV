@@ -1,0 +1,119 @@
+/*
+ * Lớp ngữ nghĩa sáng/tối cho Lịch Việt v2.
+ * Giá trị gốc nằm trong tokens.css (sinh từ DESIGN.md).
+ * Chủ đề được đặt bằng html[data-theme="light" | "dark"].
+ */
+
+:root {
+  color-scheme: light;
+
+  --c-app: var(--color-canvas);
+  --c-panel: var(--color-surface);
+  --c-panel-soft: var(--color-surface-soft);
+  --c-line: var(--color-hairline);
+  --c-line-strong: var(--color-hairline-strong);
+  --c-line-control: var(--color-hairline-control);
+  --c-fg: var(--color-ink);
+  --c-fg-muted: var(--color-ink-muted);
+  --c-fg-subtle: var(--color-ink-subtle);
+  --c-action: var(--color-primary);
+  --c-action-hover: var(--color-primary-pressed);
+  --c-on-action: var(--color-on-primary);
+  --c-alert: var(--color-danger);
+  --c-scrim: rgb(25 25 25 / 0.45);
+
+  --c-blue: var(--color-blue);
+  --c-green: var(--color-green);
+  --c-coral: var(--color-coral);
+  --c-amber: var(--color-amber);
+  --c-pink: var(--color-pink);
+  --c-teal: var(--color-teal);
+
+  --c-blue-soft: var(--color-blue-soft);
+  --c-green-soft: var(--color-green-soft);
+  --c-coral-soft: var(--color-coral-soft);
+  --c-amber-soft: var(--color-amber-soft);
+  --c-pink-soft: var(--color-pink-soft);
+  --c-teal-soft: var(--color-teal-soft);
+
+  --c-area-sky: var(--color-zone-sky);
+  --c-area-mint: var(--color-zone-mint);
+  --c-area-peach: var(--color-zone-peach);
+  --c-area-butter: var(--color-zone-butter);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --c-app: var(--color-dark-canvas);
+  --c-panel: var(--color-dark-surface);
+  --c-panel-soft: var(--color-dark-surface-soft);
+  --c-line: var(--color-dark-hairline);
+  --c-line-strong: var(--color-dark-hairline-strong);
+  --c-line-control: var(--color-dark-hairline-control);
+  --c-fg: var(--color-dark-ink);
+  --c-fg-muted: var(--color-dark-ink-muted);
+  --c-fg-subtle: var(--color-dark-ink-subtle);
+  --c-action: var(--color-dark-primary);
+  --c-action-hover: var(--color-dark-ink-hover);
+  --c-on-action: var(--color-dark-on-ink);
+  --c-alert: var(--color-dark-danger);
+  --c-scrim: rgb(0 0 0 / 0.65);
+
+  --c-blue: var(--color-dark-blue);
+  --c-green: var(--color-dark-green);
+  --c-coral: var(--color-dark-coral);
+  --c-amber: var(--color-dark-amber);
+  --c-pink: var(--color-dark-pink);
+  --c-teal: var(--color-dark-teal);
+
+  --c-blue-soft: var(--color-dark-blue-soft);
+  --c-green-soft: var(--color-dark-green-soft);
+  --c-coral-soft: var(--color-dark-coral-soft);
+  --c-amber-soft: var(--color-dark-amber-soft);
+  --c-pink-soft: var(--color-dark-pink-soft);
+  --c-teal-soft: var(--color-dark-teal-soft);
+
+  --c-area-sky: var(--color-dark-zone-sky);
+  --c-area-mint: var(--color-dark-zone-mint);
+  --c-area-peach: var(--color-dark-zone-peach);
+  --c-area-butter: var(--color-dark-zone-butter);
+}
+
+@theme inline {
+  --font-serif: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+
+  --color-app: var(--c-app);
+  --color-panel: var(--c-panel);
+  --color-panel-soft: var(--c-panel-soft);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-line-control: var(--c-line-control);
+  --color-fg: var(--c-fg);
+  --color-fg-muted: var(--c-fg-muted);
+  --color-fg-subtle: var(--c-fg-subtle);
+  --color-action: var(--c-action);
+  --color-action-hover: var(--c-action-hover);
+  --color-on-action: var(--c-on-action);
+  --color-alert: var(--c-alert);
+
+  --color-cal-blue: var(--c-blue);
+  --color-cal-green: var(--c-green);
+  --color-cal-coral: var(--c-coral);
+  --color-cal-amber: var(--c-amber);
+  --color-cal-pink: var(--c-pink);
+  --color-cal-teal: var(--c-teal);
+
+  --color-cal-blue-soft: var(--c-blue-soft);
+  --color-cal-green-soft: var(--c-green-soft);
+  --color-cal-coral-soft: var(--c-coral-soft);
+  --color-cal-amber-soft: var(--c-amber-soft);
+  --color-cal-pink-soft: var(--c-pink-soft);
+  --color-cal-teal-soft: var(--c-teal-soft);
+
+  --color-area-sky: var(--c-area-sky);
+  --color-area-mint: var(--c-area-mint);
+  --color-area-peach: var(--c-area-peach);
+  --color-area-butter: var(--c-area-butter);
+}
