@@ -1,6 +1,6 @@
 # Bộ nhớ dự án
 
-> **Cập nhật:** 25/12/2026
+> **Cập nhật:** 26/12/2026
 
 ## Hiện trạng
 
@@ -39,6 +39,8 @@
 - 24/12/2026: sự kiện cả ngày nhắc mặc định 09:00 hôm trước (900 phút).
 
 ## Việc ưu tiên tiếp theo
+
+- 26/12/2026: chuẩn hóa `WeekTable.css` theo design system (`var(--font-sans)`, `var(--space-xs)`/`var(--space-sm)`, `tabular-nums`, nền `--c-panel`/`--c-panel-soft`) và sửa `days[days.length - 1]` trong `WeekTable.tsx` khi ẩn cuối tuần. Chưa chạy Playwright cho bố cục bảng mới.
 
 - 22–24/12/2026: sửa 14 lỗi của đợt kiểm tra độ hoàn thiện (mất dữ liệu, yêu cầu Must, lỗi còn lại); chi tiết ở [CHANGELOG](CHANGELOG.md). Chưa thử với Google Calendar và Drive thật.
 - 25/12/2026 (G13 GitHub Pages): thư mục `d:\Downloads\lichviet` chưa phải git repo và không có `gh` CLI/remote. Đã thêm `.github/workflows/pages.yml` để deploy `dist/` lên GitHub Pages; đã chạy `npm run build`, `npm test` (23 file, 141 đạt / 3 expected fail), `npm ci --dry-run` và kiểm thử Playwright trên đường dẫn con `/lichviet/` (390×844): tạo PIN, tạo sự kiện, đóng/mở tab lại vẫn còn sự kiện, reload offline thành công, 0 request ra ngoài, 0 lỗi console/404. Còn chờ chủ dự án tạo repo GitHub, đẩy mã, bật Settings → Pages (GitHub Actions) và tự kiểm trên điện thoại thật.

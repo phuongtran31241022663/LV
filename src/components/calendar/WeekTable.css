@@ -1,0 +1,137 @@
+/* Bảng tuần/tháng kiểu HTML thuần: sử dụng token ngữ nghĩa sáng/tối và Be Vietnam Pro của dự án. */
+.wt-wrap {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  background: var(--c-app);
+  color: var(--c-fg);
+  font-family: var(--font-sans);
+}
+.wt-page {
+  padding: var(--space-sm) var(--space-sm) 80px;
+}
+.wt-caption {
+  margin-bottom: var(--space-xs);
+  font-weight: 700;
+}
+.wt-table {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.35;
+}
+.wt-table th,
+.wt-table td {
+  border: 1px solid var(--c-line-strong);
+  padding: var(--space-xs);
+}
+.wt-table td {
+  vertical-align: middle;
+  height: 27px;
+  cursor: pointer;
+}
+.wt-table th {
+  background: var(--c-panel);
+  text-align: center;
+  font-weight: 700;
+}
+.wt-table tbody th {
+  width: 1%;
+  white-space: nowrap;
+  text-align: left;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+.wt-table thead button {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.wt-table thead small {
+  display: block;
+  font-size: 0.8em;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.wt-table .wt-today {
+  background: var(--c-area-butter);
+}
+.wt-item {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: break-word;
+  cursor: pointer;
+}
+.wt-item + .wt-item {
+  margin-top: var(--space-xs);
+  border-top: 1px dashed var(--c-line-strong);
+  padding-top: var(--space-xs);
+}
+.wt-item > span {
+  display: block;
+}
+.wt-location {
+  font-weight: 700;
+  color: var(--c-blue);
+}
+.wt-title {
+  font-weight: 700;
+  color: var(--c-alert);
+}
+.wt-info {
+  color: var(--c-fg-muted);
+}
+.wt-reminder {
+  color: var(--c-blue);
+}
+.wt-repeat {
+  font-weight: 700;
+  color: var(--c-green);
+}
+.wt-note {
+  font-weight: 700;
+  color: var(--c-pink);
+  white-space: pre-line;
+}
+.wt-task {
+  color: var(--c-amber);
+}
+.wt-done {
+  text-decoration: line-through;
+}
+
+/* Tháng */
+.wt-month {
+  table-layout: fixed;
+}
+.wt-month td {
+  vertical-align: top;
+  height: 92px;
+}
+.wt-date {
+  display: block;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.wt-outside {
+  color: var(--c-fg-subtle);
+  background: var(--c-panel-soft);
+}
+.wt-outside .wt-item span {
+  opacity: 0.7;
+}

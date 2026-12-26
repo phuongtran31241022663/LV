@@ -9,17 +9,17 @@ import {
   formatDateVi,
   formatRemindersText,
   formatTime,
-  fromKey,
   isSameDay,
   monthCells,
   pad,
   toKey,
-  weekDays,
   weekdayFull,
 } from "../../lib/date";
 import type { DefaultView } from "../../lib/settingsStore";
 import type { Task } from "../../lib/tasks";
-import { getAdaptiveColumnWidth, layoutOverlappingIntervals } from "../../shared/calendarLayout";
+import { layoutOverlappingIntervals } from "../../shared/calendarLayout";
+import { MonthTable } from "./MonthTable";
+import { WeekTable } from "./WeekTable";
 
 const HOUR_HEIGHT = 52;
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
@@ -146,137 +146,21 @@ export function CalendarGrid({
   }
 
   if (view === "month") {
-    const cells = monthCells(cursor.getFullYear(), cursor.getMonth(), weekStart);
-    const headers = weekStart === 1 ? DAY_SHORT_MON : DAY_SHORT_SUN;
-
     return (
-      <div className="m-2 flex flex-1 flex-col overflow-hidden rounded-[8px] border border-action/30 bg-app sm:m-3">
-        <div className="grid shrink-0 grid-cols-7 border-b border-action/25 bg-panel text-center font-sans text-xs font-semibold text-fg-muted">
-          {headers.map((h) => (
-            <div key={h} className="py-2">
-              <span className="sm:hidden">{h}</span>
-              <span className="hidden sm:inline">{h === "CN" ? "Chủ nhật" : `Thứ ${h.slice(1)}`}</span>
-            </div>
-          ))}
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto" tabIndex={0} role="region" aria-label="Lưới lịch tháng">
-          <div
-            className="grid grid-cols-7"
-            style={{ gridAutoRows: "minmax(112px, max-content)" }}
-          >
-          {cells.map((cell) => {
-            const key = toKey(cell);
-            const inMonth = cell.getMonth() === cursor.getMonth();
-            const isTodayCell = isSameDay(cell, today);
-            const isSelected = isSameDay(cell, cursor);
-            const dayEvents = events
-              .filter((e) => eventCoversDay(e, key))
-              .sort((a, b) => Number(b.allDay) - Number(a.allDay) || a.start - b.start);
-            const dayTasks = showTaskLayer
-              ? parentTasks.filter((t) => t.dueDate === key)
-              : [];
-
-            return (
-              <div
-                key={key}
-                onClick={() => onSelectDate(cell)}
-                onDoubleClick={() => onCreateAt(key)}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  const id = e.dataTransfer.getData("text/plain") || draggingId;
-                  if (id) onMoveEvent(id, key);
-                  setDraggingId(null);
-                }}
-                className={`min-h-[96px] border-b border-r border-action/20 p-2 transition-colors ${
-                  !inMonth ? "bg-panel/60 text-fg-subtle" : isSelected ? "bg-cal-blue-soft/40" : "bg-app"
-                }`}
-              >
-                <div className="mb-1 flex items-center justify-between">
-                  <button
-                    type="button"
-                    aria-label={`Xem ngày ${formatDateVi(cell)}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onJumpToDay(cell);
-                    }}
-                    className={`inline-flex h-7 w-7 items-center justify-center rounded-full font-sans text-xs font-semibold tabular-nums ${
-                      isTodayCell
-                        ? "bg-action text-on-action"
-                        : isSelected
-                          ? "bg-cal-blue text-on-action"
-                          : inMonth
-                            ? "text-fg hover:bg-line/50"
-                            : "text-fg-subtle hover:bg-line/50"
-                    }`}
-                  >
-                    {cell.getDate()}
-                  </button>
-                </div>
-                <div className="space-y-1">
-                  {dayEvents.map((ev) => {
-                    const tone = calTone(ev.calendarId);
-                    const hasRepeat = Boolean(ev.recurrence && ev.recurrence.freq !== "none");
-                    return (
-                      <button
-                        key={ev.id}
-                        type="button"
-                        draggable
-                        onDragStart={(e) => {
-                          setDraggingId(ev.id);
-                          e.dataTransfer.setData("text/plain", ev.id);
-                        }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onSelectEvent(ev);
-                        }}
-                        className={`flex w-full min-w-0 items-start justify-between gap-2 rounded-[6px] px-2 py-1 text-left text-xs transition-shadow hover:shadow-sm ${tone.bg} ${tone.bar}`}
-                      >
-                        <div className="min-w-0 flex-1">
-                          <span
-                            className="block min-w-0 font-semibold text-fg whitespace-normal break-words"
-                            style={{ overflowWrap: "anywhere" }}
-                          >
-                            {ev.title}
-                          </span>
-                        </div>
-                        {hasRepeat && (
-                          <Repeat aria-label="Sự kiện lặp" className={`mt-1 h-3 w-3 shrink-0 ${tone.text}`} />
-                        )}
-                      </button>
-                    );
-                  })}
-                  {dayTasks.map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onSelectTask(t);
-                      }}
-                      className="flex w-full min-w-0 items-start gap-1 rounded-[6px] border border-cal-amber/40 bg-cal-amber-soft/50 px-2 py-1 text-left text-xs font-medium text-cal-amber whitespace-normal break-words"
-                    >
-                      {t.done ? (
-                        <CheckCircle2 className="h-3 w-3 shrink-0 text-cal-green" />
-                      ) : (
-                        <Circle className="h-3 w-3 shrink-0" />
-                      )}
-                      <span
-                        className={`min-w-0 whitespace-normal break-words ${t.done ? "line-through" : ""}`}
-                        style={{ overflowWrap: "anywhere" }}
-                      >
-                        {t.title}
-                      </span>
-                    </button>
-                  ))}
-
-                </div>
-              </div>
-            );
-          })}
-          </div>
-        </div>
-      </div>
+      <MonthTable
+        cursor={cursor}
+        today={today}
+        events={events}
+        tasks={showTaskLayer ? parentTasks : []}
+        weekStart={weekStart}
+        use24h={use24h}
+        onSelectDate={onSelectDate}
+        onJumpToDay={onJumpToDay}
+        onSelectEvent={onSelectEvent}
+        onSelectTask={onSelectTask}
+        onCreateAt={onCreateAt}
+        onMoveEvent={onMoveEvent}
+      />
     );
   }
 
@@ -405,50 +289,40 @@ export function CalendarGrid({
     );
   }
 
-  // Day & Week TimeGrid (có Row Cả ngày + Row từng giờ)
-  const columns =
-    view === "day" ? [cursor] : weekDays(cursor, weekStart, true);
+  if (view === "week") {
+    return (
+      <WeekTable
+        cursor={cursor}
+        today={today}
+        events={events}
+        tasks={showTaskLayer ? parentTasks : []}
+        calendars={calendars}
+        weekStart={weekStart}
+        showWeekend={showWeekend}
+        use24h={use24h}
+        onSelectDate={onSelectDate}
+        onSelectEvent={onSelectEvent}
+        onSelectTask={onSelectTask}
+        onCreateAt={onCreateAt}
+        onMoveEvent={onMoveEvent}
+      />
+    );
+  }
+
+  // Day TimeGrid (có Row Cả ngày + Row từng giờ)
+  const columns = [cursor];
   const nowMinutes = new Date().getHours() * 60 + new Date().getMinutes();
-  const isWeekView = view === "week";
-  const startMinutes = columns.some((col) => isSameDay(col, today)) ? Math.max(0, nowMinutes - 60) : DEFAULT_SCROLL_MINUTES;
-  const adaptiveColumnWidths = isWeekView
-    ? columns.map((column) => {
-        const key = toKey(column);
-        const dayEvents = events.filter((event) => eventCoversDay(event, key));
-        const dayTasks = showTaskLayer
-          ? parentTasks.filter((task) => task.dueDate === key)
-          : [];
-        const timedEvents = dayEvents.filter((event) => !event.allDay);
-        const placements = layoutOverlappingIntervals(
-          timedEvents.map((event) => ({ id: event.id, start: event.start, end: event.end })),
-        );
-        const concurrentLaneCount = Math.max(
-          1,
-          ...Array.from(placements.values(), (placement) => placement.laneCount),
-        );
-        return getAdaptiveColumnWidth({
-          titles: [...dayEvents.map((event) => event.title), ...dayTasks.map((task) => task.title)],
-          itemCount: dayEvents.length + dayTasks.length,
-          concurrentLaneCount,
-        });
-      })
-    : [];
-  const gridTemplateColumns = isWeekView
-    ? `56px ${adaptiveColumnWidths.map((width) => `minmax(${width}px, 1fr)`).join(" ")}`
-    : "56px minmax(0, 1fr)";
-  const gridContentWidth = isWeekView
-    ? 56 + adaptiveColumnWidths.reduce((total, width) => total + width, 0)
-    : undefined;
+  const startMinutes = isSameDay(cursor, today) ? Math.max(0, nowMinutes - 60) : DEFAULT_SCROLL_MINUTES;
+  const gridTemplateColumns = "56px minmax(0, 1fr)";
 
   return (
     <div
       className="week-grid-scrollbar m-2 flex min-h-0 flex-1 flex-col overflow-x-auto rounded-[8px] border border-action/30 bg-app sm:m-3"
-      aria-label="Lịch tuần có thể cuộn ngang"
-      title="Vuốt sang trái hoặc sang phải để xem các ngày"
+      aria-label="Lịch ngày"
     >
       <div
         className="flex min-h-0 flex-1 flex-col"
-        style={isWeekView ? { width: "100%", minWidth: `${gridContentWidth}px` } : { width: "100%" }}
+        style={{ width: "100%" }}
       >
       {/* Header ngày */}
       <div

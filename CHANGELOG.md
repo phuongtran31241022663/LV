@@ -1,12 +1,14 @@
 # Nhật ký thay đổi
 
-> **Cập nhật:** 25/12/2026 · **Liên quan:** [TODO](docs/01-project/TODO.md) · [Lộ trình](docs/01-project/ROADMAP.md)
+> **Cập nhật:** 26/12/2026 · **Liên quan:** [TODO](docs/01-project/TODO.md) · [Lộ trình](docs/01-project/ROADMAP.md)
 
 Tất cả thay đổi đáng chú ý được ghi tại file này. Định dạng tham khảo Keep a Changelog và Semantic Versioning.
 
 ## [Unreleased]
 
 ### Changed
+- 26/12/2026: chuẩn hóa `WeekTable.css` theo design system (`var(--font-sans)`, `var(--space-xs)`/`var(--space-sm)`, `tabular-nums`, nền tiêu đề `--c-panel`, ô ngoài tháng `--c-panel-soft` với opacity 0.7).
+- 25/12/2026: thay giao diện lịch tháng và tuần bằng bảng HTML thuần trong `CalendarGrid.tsx`, thêm `MonthTable.tsx`, dùng `WeekTable.css` theo token ngữ nghĩa và giữ tùy chọn ẩn cuối tuần.
 - 25/12/2026: chuyển ô tìm kiếm trên mobile (`< lg`) thành floating search bar dưới cùng (`MobileFloatingNav.tsx`), đặt nút điều hướng nổi ngay phía trên sát mép phải; header mobile thu gọn thành 1 hàng. Bỏ nút Hồ sơ (`ProfileModal.tsx`) và chuyển nút **Đăng xuất** (xóa mã phiên PIN) vào **Cài đặt → Giao diện & định dạng** (`SettingsWorkspace.tsx`). Cập nhật `FR-UX-006`, `FR-UX-007`, `LoginGate.tsx`, `Toast` và `tests/e2e/offline.spec.ts`.
 - 25/12/2026: bỏ phím tắt toàn cục (`N`, `/`, `Ctrl/Cmd+K`) trong `src/App.tsx`, gỡ nhãn `Ctrl K` khỏi ô tìm kiếm (`TopHeader.tsx`) và gỡ `(phím N)` khỏi tooltip `Tạo sự kiện` (`CalendarToolbar.tsx`). Giữ nguyên `Esc`/`Tab` truy cập cho hộp thoại/popover. Cập nhật `FR-UX-001`, `FR-UX-002`.
 - 25/12/2026: bỏ `Sidebar` và nút `Menu` trên mobile/tablet (`< lg`, chỉ render `Sidebar` khi `isDesktop` trong `src/App.tsx` và ẩn nút menu ở `TopHeader.tsx`). Thêm checkbox bật/ẩn lịch vào **Cài đặt → Lịch của tôi** (`SettingsWorkspace.tsx`) để không mất `FR-CAL-005` trên mobile. Cập nhật `FR-UX-007`.
@@ -18,6 +20,7 @@ Tất cả thay đổi đáng chú ý được ghi tại file này. Định dạ
 - `AGENTS.md`: thêm mục 0 bắt buộc tự phản biện trước khi làm, và yêu cầu dừng để báo cáo sau mỗi nhóm việc.
 
 ### Fixed
+- 26/12/2026: sửa tiêu đề tuần trong `WeekTable.tsx` dùng `days[days.length - 1]` thay vì `days[6]` để không lỗi khi tắt cuối tuần (`showWeekend = false`).
 - 24/12/2026: form sự kiện cho biết ngày chuỗi không giới hạn dừng lại (730 lần, như Google Calendar; FR-EVT-015), bỏ câu ghi chú nội bộ đang hiện cho người dùng.
 - 24/12/2026: Hoàn tác khôi phục được công việc (kèm việc con bị xóa cùng lúc) và phần chuỗi lặp vừa xóa (FR-TRS-003).
 - Xóa sự kiện lặp từ bảng chi tiết hỏi phạm vi: chỉ lần này, lần này trở đi, toàn bộ chuỗi (FR-EVT-021).
