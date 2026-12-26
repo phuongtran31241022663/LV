@@ -7,6 +7,7 @@ Tất cả thay đổi đáng chú ý được ghi tại file này. Định dạ
 ## [Unreleased]
 
 ### Changed
+- 26/12/2026: lịch trên màn hình hẹp (`< lg`) theo phương án C chủ dự án chốt: segment 5 chế độ, một hàng tiêu đề với chuông và menu ⋮, bảng phẳng tràn hai mép cuộn theo cả trang, vuốt ngang chuyển kỳ (`useSwipe.ts`, `mobileCalendar.ts`), nút nổi tạo sự kiện và về hôm nay. Ô lịch tuần/tháng chỉ hiện tên. Thêm `tests/e2e/mobile-calendar.spec.ts`.
 - 26/12/2026: chuẩn hóa `WeekTable.css` theo design system (`var(--font-sans)`, `var(--space-xs)`/`var(--space-sm)`, `tabular-nums`, nền tiêu đề `--c-panel`, ô ngoài tháng `--c-panel-soft` với opacity 0.7).
 - 25/12/2026: thay giao diện lịch tháng và tuần bằng bảng HTML thuần trong `CalendarGrid.tsx`, thêm `MonthTable.tsx`, dùng `WeekTable.css` theo token ngữ nghĩa và giữ tùy chọn ẩn cuối tuần.
 - 25/12/2026: chuyển ô tìm kiếm trên mobile (`< lg`) thành floating search bar dưới cùng (`MobileFloatingNav.tsx`), đặt nút điều hướng nổi ngay phía trên sát mép phải; header mobile thu gọn thành 1 hàng. Bỏ nút Hồ sơ (`ProfileModal.tsx`) và chuyển nút **Đăng xuất** (xóa mã phiên PIN) vào **Cài đặt → Giao diện & định dạng** (`SettingsWorkspace.tsx`). Cập nhật `FR-UX-006`, `FR-UX-007`, `LoginGate.tsx`, `Toast` và `tests/e2e/offline.spec.ts`.

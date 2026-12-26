@@ -121,3 +121,11 @@ dialog::backdrop {
 :root {
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* Lịch trên màn hình hẹp: cả trang cuộn một lần. */
+.page-scroll body {
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+  overflow-x: clip;
+}

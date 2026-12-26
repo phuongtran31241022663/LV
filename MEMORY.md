@@ -40,6 +40,8 @@
 
 ## Việc ưu tiên tiếp theo
 
+- 26/12/2026: đã làm phương án C cho lịch trên điện thoại (xem CHANGELOG). Build và test đơn vị chạy xong; 6 test vuốt/bố cục đạt trên Chromium giả lập; chưa thử trên điện thoại thật. 12 test E2E cũ không đạt, giống hệt bản trước khi sửa; 2 test tài liệu lỗi vì bản zip thiếu `QA/`.
+
 - 26/12/2026: chuẩn hóa `WeekTable.css` theo design system (`var(--font-sans)`, `var(--space-xs)`/`var(--space-sm)`, `tabular-nums`, nền `--c-panel`/`--c-panel-soft`) và sửa `days[days.length - 1]` trong `WeekTable.tsx` khi ẩn cuối tuần. Chưa chạy Playwright cho bố cục bảng mới.
 
 - 22–24/12/2026: sửa 14 lỗi của đợt kiểm tra độ hoàn thiện (mất dữ liệu, yêu cầu Must, lỗi còn lại); chi tiết ở [CHANGELOG](CHANGELOG.md). Chưa thử với Google Calendar và Drive thật.

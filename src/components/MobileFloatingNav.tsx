@@ -1,4 +1,4 @@
-import { Search, Settings, Trash2, X } from "lucide-react";
+import { Plus, Search, Settings, Trash2, X } from "lucide-react";
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { PRIMARY_NAV, type NavBadges, type PrimaryNavSection } from "../lib/navigation";
 import type { AppSection } from "./TopHeader";
@@ -12,6 +12,11 @@ type Props = {
   badges: NavBadges;
   search: string;
   onSearchChange: (value: string) => void;
+  /** Có giá trị khi đang xem lịch: hiện nút tạo sự kiện. */
+  onCreateEvent?: () => void;
+  /** Có giá trị khi kỳ đang xem không chứa hôm nay. */
+  onToday?: () => void;
+  todayDate: number;
 };
 
 /** Thứ tự hiển thị trên→dưới khi trượt: kéo lên đi từ Lịch → Hoạt động. */
@@ -23,7 +28,7 @@ const VISUAL_ORDER: readonly number[] = PRIMARY_NAV.map((_, index) => PRIMARY_NA
  * - Nút điều hướng nổi nằm ngay phía trên, sát mép phải của search bar.
  * - Không có dấu chevron; nhấn giữ / trượt dọc chuyển mục NGAY LẬP TỨC.
  */
-export function MobileFloatingNav({ section, onSelectSection, badges, search, onSearchChange }: Props) {
+export function MobileFloatingNav({ section, onSelectSection, badges, search, onSearchChange, onCreateEvent, onToday, todayDate }: Props) {
   const [dragging, setDragging] = useState(false);
   const [dragOffsetY, setDragOffsetY] = useState(0);
   const pointerIdRef = useRef<number | null>(null);
@@ -108,6 +113,26 @@ export function MobileFloatingNav({ section, onSelectSection, badges, search, on
   return (
     <div className="pointer-events-none fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex flex-col gap-2 lg:hidden">
       {/* Hàng trên: nút điều hướng nổi nằm cao hơn và sát mép phải của search bar */}
+      {onToday && (
+        <button
+          type="button"
+          onClick={onToday}
+          aria-label="Về hôm nay"
+          className="pointer-events-auto flex h-12 w-12 items-center justify-center self-end rounded-full border border-action bg-app text-base font-bold tabular-nums text-action shadow-lg"
+        >
+          {todayDate}
+        </button>
+      )}
+      {onCreateEvent && (
+        <button
+          type="button"
+          onClick={onCreateEvent}
+          aria-label="Tạo sự kiện"
+          className="pointer-events-auto flex h-12 w-12 items-center justify-center self-end rounded-[16px] bg-action text-on-action shadow-lg"
+        >
+          <Plus className="h-6 w-6" />
+        </button>
+      )}
       <div className="flex items-end justify-end gap-2">
         <div
           aria-hidden={!dragging}

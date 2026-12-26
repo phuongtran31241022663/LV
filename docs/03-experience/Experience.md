@@ -35,6 +35,8 @@ Cách người dùng thao tác với LichViet. Màu, chữ, khoảng cách nằm
 - **Sidebar trên màn hẹp** là drawer: đóng bằng X, `Esc` hoặc bấm lớp phủ. Màn rộng: Sidebar đẩy nội dung và nhớ trạng thái mở/đóng.
 - **Cài đặt:** nhóm cài đặt ở trái, nội dung ở phải.
 
+**Lịch trên màn hình hẹp (`< lg`, chốt 26/12/2026).** Trên cùng là segment 5 chế độ, rồi tiêu đề kỳ, chuông, menu ⋮ (mục sắp tới, chi tiết ngày, chủ đề, thùng rác, cài đặt). Lịch phẳng, cuộn cả trang. Vuốt ngang chuyển kỳ. Nút ＋ tạo sự kiện; nút số ngày hiện khi kỳ đang xem không có hôm nay. Tìm kiếm và nút đổi mục ở đáy giữ nguyên.
+
 ## 3. Luồng chính
 
 **Xem lịch.** Mở app vào chế độ mặc định (Tuần). Tháng: bấm số ngày để sang chế độ Ngày. Tuần: hàng "Cả ngày" riêng, Event trùng giờ chia làn. Lịch trình: nhóm theo ngày, 2 cột.

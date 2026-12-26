@@ -24,24 +24,25 @@ type MonthProps = {
   onSelectTask: (t: Task) => void;
   onCreateAt: (dateKey: string) => void;
   onMoveEvent: (eventId: string, newDateKey: string) => void;
+  flat?: boolean;
 };
 
 export function MonthTable({
   cursor, today, events, tasks, weekStart, use24h,
-  onSelectDate, onJumpToDay, onSelectEvent, onSelectTask, onCreateAt, onMoveEvent,
+  onSelectDate, onJumpToDay, onSelectEvent, onSelectTask, onCreateAt, onMoveEvent, flat = false,
 }: MonthProps) {
-  const { wrapRef, zoom } = useFitZoom(900);
+  const { wrapRef, zoom } = useFitZoom(flat ? 1 : 900);
   const weeks = toWeeks(monthCells(cursor.getFullYear(), cursor.getMonth(), weekStart));
 
   return (
-    <div ref={wrapRef} className="wt-wrap" tabIndex={0} role="region" aria-label="Lịch tháng">
+    <div ref={wrapRef} className={flat ? "wt-wrap wt-flat" : "wt-wrap"} tabIndex={0} role="region" aria-label="Lịch tháng">
       <div className="wt-page" style={{ zoom }}>
         <div className="wt-caption">Tháng {cursor.getMonth() + 1} năm {cursor.getFullYear()}</div>
         <table className="wt-table wt-month">
           <thead>
             <tr>
               {(weekStart === 1 ? DAY_SHORT_MON : DAY_SHORT_SUN).map((h) => (
-                <th key={h} scope="col">{h === "CN" ? "Chủ nhật" : `Thứ ${h.slice(1)}`}</th>
+                <th key={h} scope="col">{flat ? h : h === "CN" ? "Chủ nhật" : `Thứ ${h.slice(1)}`}</th>
               ))}
             </tr>
           </thead>

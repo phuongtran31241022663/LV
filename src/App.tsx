@@ -30,6 +30,8 @@ import { type Task, type TaskInput, type TaskView } from "./lib/tasks";
 import { applyTheme, nextThemeMode, type ThemeMode } from "./lib/theme";
 import { useMedia } from "./lib/useMedia";
 import { useNow } from "./lib/useNow";
+import { isAwayFromToday } from "./lib/mobileCalendar";
+import { useSwipe } from "./lib/useSwipe";
 import { CountdownWorkspace } from "./components/countdown/CountdownWorkspace";
 import { ActivityWorkspace } from "./components/activity/ActivityWorkspace";
 import { TrashWorkspace } from "./components/trash/TrashWorkspace";
@@ -418,6 +420,13 @@ function Workspace({ settingsStore }: { settingsStore: ReturnType<typeof useSett
   }
 
   const loading = !(calendarStore.ready && taskStore.ready && activityStore.ready);
+  // Điện thoại và máy tính bảng: lịch phẳng, cả trang cuộn một lần.
+  const flatCalendar = !isDesktop && section === "calendar";
+  const swipeRef = useSwipe(shiftCursor);
+  useEffect(() => {
+    document.documentElement.classList.toggle("page-scroll", flatCalendar);
+    return () => document.documentElement.classList.remove("page-scroll");
+  }, [flatCalendar]);
 
   const sectionContent = () => {
     if (loading) {
@@ -453,7 +462,7 @@ function Workspace({ settingsStore }: { settingsStore: ReturnType<typeof useSett
 
       return (
         <>
-          <CalendarToolbar
+          {!flatCalendar && <CalendarToolbar
             title={title}
             subtitle={subtitle}
             view={view}
@@ -464,9 +473,11 @@ function Workspace({ settingsStore }: { settingsStore: ReturnType<typeof useSett
             showDetails={calendarDetailsOpen}
             onToggleDetails={() => setCalendarDetailsOpen((open) => !open)}
             onCreateEvent={() => openCreateEvent()}
-          />
-          <main id="main" className="flex min-h-0 flex-1">
+          />}
+          <main id="main" className={flatCalendar ? "flex min-w-0 flex-1 touch-pan-y flex-col overflow-x-clip pb-44" : "flex min-h-0 flex-1"}>
+            <div ref={flatCalendar ? swipeRef : undefined} className={flatCalendar ? "flex min-h-[60dvh] min-w-0 flex-col" : "contents"}>
             <CalendarGrid
+              flat={flatCalendar}
               view={view}
               cursor={cursor}
               today={today}
@@ -487,6 +498,7 @@ function Workspace({ settingsStore }: { settingsStore: ReturnType<typeof useSett
               onCreateAt={openCreateEvent}
               onMoveEvent={moveEvent}
             />
+            </div>
             {calendarDetailsOpen &&
               (isWideCalendar ? (
                 <DetailPanel {...detailPanelProps} />
@@ -595,7 +607,7 @@ function Workspace({ settingsStore }: { settingsStore: ReturnType<typeof useSett
   };
 
   return (
-    <div className="flex h-dvh min-w-0 bg-app text-fg">
+    <div className={`flex min-w-0 bg-app text-fg ${flatCalendar ? "min-h-dvh" : "h-dvh"}`}>
       {isDesktop && (
         <Sidebar
           open={sidebarOpen}
@@ -615,7 +627,7 @@ function Workspace({ settingsStore }: { settingsStore: ReturnType<typeof useSett
           inProgressActivities={activeActivities}
         />
       )}
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
+      <div className={`flex min-h-0 min-w-0 flex-1 flex-col lg:pb-0 ${flatCalendar ? "" : "pb-[calc(4rem+env(safe-area-inset-bottom))]"}`}>
         <TopHeader
           search={search}
           onSearchChange={setSearch}
@@ -634,6 +646,14 @@ function Workspace({ settingsStore }: { settingsStore: ReturnType<typeof useSett
           reminders={reminderItems}
           now={now}
           onOpenItem={openCountdownItem}
+          calendarHeader={flatCalendar ? {
+            title,
+            subtitle,
+            view,
+            onViewChange: setView,
+            showDetails: calendarDetailsOpen,
+            onToggleDetails: () => setCalendarDetailsOpen((open) => !open),
+          } : undefined}
         />
         {sectionContent()}
       </div>
@@ -829,6 +849,9 @@ function Workspace({ settingsStore }: { settingsStore: ReturnType<typeof useSett
         }}
         search={search}
         onSearchChange={setSearch}
+        onCreateEvent={flatCalendar ? () => openCreateEvent() : undefined}
+        onToday={flatCalendar && isAwayFromToday(view, cursor, today, settings.weekStart) ? () => setCursor(today) : undefined}
+        todayDate={today.getDate()}
       />
       <Toast toast={toast} onDismiss={() => setToast(null)} />
     </div>

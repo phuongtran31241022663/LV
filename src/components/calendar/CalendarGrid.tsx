@@ -27,12 +27,13 @@ const HOURS = Array.from({ length: 24 }, (_, i) => i);
 const DEFAULT_SCROLL_MINUTES = 8 * 60;
 
 /** Vùng cuộn của lưới theo giờ: lúc mở tự cuộn tới `startMinutes`, sau đó để người dùng tự cuộn. */
-function HourGridScroller({ startMinutes, children }: { startMinutes: number; children: ReactNode }) {
+function HourGridScroller({ flat, startMinutes, children }: { flat: boolean; startMinutes: number; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const initial = useRef(startMinutes);
   useEffect(() => {
     if (ref.current) ref.current.scrollTop = Math.max(0, (initial.current / 60) * HOUR_HEIGHT);
   }, []);
+  if (flat) return <div role="region" aria-label="Lưới lịch theo giờ">{children}</div>;
   return (
     <div ref={ref} className="min-h-0 flex-1 overflow-y-auto pb-20" tabIndex={0} role="region" aria-label="Lưới lịch theo giờ">
       {children}
@@ -57,6 +58,8 @@ type Props = {
   onSelectTask: (t: Task) => void;
   onCreateAt: (dateKey: string, startMinutes?: number) => void;
   onMoveEvent: (eventId: string, newDateKey: string, newStartMinutes?: number) => void;
+  /** Màn hình hẹp: không khung, không vùng cuộn riêng. */
+  flat?: boolean;
 };
 
 function eventCoversDay(ev: CalEvent, dateKey: string): boolean {
@@ -81,6 +84,7 @@ export function CalendarGrid({
   onSelectTask,
   onCreateAt,
   onMoveEvent,
+  flat = false,
 }: Props) {
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const calTone = (id: string) =>
@@ -94,7 +98,7 @@ export function CalendarGrid({
     for (const ev of events) eventDays.add(ev.date);
 
     return (
-      <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+      <div className={flat ? "p-3" : "min-h-0 flex-1 overflow-y-auto p-4 sm:p-6"}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 12 }, (_, m) => {
             const cells = monthCells(year, m, weekStart);
@@ -148,6 +152,7 @@ export function CalendarGrid({
   if (view === "month") {
     return (
       <MonthTable
+        flat={flat}
         cursor={cursor}
         today={today}
         events={events}
@@ -179,7 +184,7 @@ export function CalendarGrid({
       .filter((g) => g.dayEvs.length > 0 || g.dayTks.length > 0);
 
     return (
-      <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+      <div className={flat ? "p-3" : "min-h-0 flex-1 overflow-y-auto p-4 sm:p-6"}>
         {grouped.length === 0 ? (
           <div className="rounded-[8px] border border-dashed border-line p-8 text-center text-sm text-fg-subtle">
             Không có sự kiện hoặc Task nào trong 21 ngày tới.
@@ -292,6 +297,7 @@ export function CalendarGrid({
   if (view === "week") {
     return (
       <WeekTable
+        flat={flat}
         cursor={cursor}
         today={today}
         events={events}
@@ -317,7 +323,7 @@ export function CalendarGrid({
 
   return (
     <div
-      className="week-grid-scrollbar m-2 flex min-h-0 flex-1 flex-col overflow-x-auto rounded-[8px] border border-action/30 bg-app sm:m-3"
+      className={flat ? "flex flex-col border-t border-line bg-app" : "week-grid-scrollbar m-2 flex min-h-0 flex-1 flex-col overflow-x-auto rounded-[8px] border border-action/30 bg-app sm:m-3"}
       aria-label="Lịch ngày"
     >
       <div
@@ -422,7 +428,7 @@ export function CalendarGrid({
       </div>
 
       {/* Lưới từng giờ */}
-      <HourGridScroller startMinutes={startMinutes}>
+      <HourGridScroller flat={flat} startMinutes={startMinutes}>
         <div
           className="relative grid"
           style={{

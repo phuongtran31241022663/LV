@@ -135,3 +135,53 @@
 .wt-outside .wt-item span {
   opacity: 0.7;
 }
+
+/* Màn hình hẹp: bảng phẳng tràn hai mép, cuộn theo trang, ô chỉ hiện tên. */
+.wt-flat {
+  flex: none;
+  overflow: visible;
+}
+.wt-flat .wt-page {
+  padding: 0;
+}
+.wt-flat .wt-caption {
+  display: none;
+}
+.wt-flat .wt-table {
+  table-layout: fixed;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+}
+.wt-flat .wt-table th,
+.wt-flat .wt-table td {
+  border-color: var(--c-line);
+  padding: 2px;
+}
+.wt-flat .wt-table tr > :first-child {
+  border-left: 0;
+}
+.wt-flat .wt-table tr > :last-child {
+  border-right: 0;
+}
+.wt-flat .wt-table:not(.wt-month) thead th:first-child {
+  width: 3rem;
+}
+.wt-flat .wt-table tbody th {
+  white-space: normal;
+  text-align: center;
+  color: var(--c-fg-subtle);
+}
+.wt-flat .wt-table:not(.wt-month) td {
+  height: 36px;
+}
+.wt-flat .wt-table thead small {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.wt-flat .wt-item > span:not(.wt-title) {
+  display: none;
+}
+.wt-flat .wt-item {
+  padding-inline: 0;
+  overflow-wrap: anywhere;
+}

@@ -2,8 +2,8 @@
 // Chạy: npm run pack        -> _pack/lichviet-ai.zip
 //       npm run pack -- --list   chỉ in danh sách file, không tạo zip
 // Không cần cài thêm thư viện. Sửa danh sách loại trừ ở ngay bên dưới.
-import { readdirSync, readFileSync, statSync, writeFileSync, mkdirSync } from "node:fs";
-import { dirname, join, relative, resolve, sep, extname } from "node:path";
+import { lstatSync, readdirSync, readFileSync, statSync, writeFileSync, mkdirSync } from "node:fs";
+import { basename, dirname, join, relative, resolve, sep, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateRawSync } from "node:zlib";
 
@@ -15,22 +15,49 @@ const outFile = join(outDir, "lichviet-ai.zip");
 const EXCLUDE_DIRS = new Set([
   "node_modules", ".agents", ".git", ".github", ".figma", ".vscode", ".idea",
   "dist", "build", "coverage", "_pack",
+  "playwright-report", "test-results", ".cache", "QA",
 ]);
+// Tiền tố đường dẫn (tương đối, dùng "/") bị bỏ qua — tài liệu PHP/MySQL cũ đã bỏ.
+const EXCLUDE_PREFIXES = [
+  "docs/05-data/",
+  "docs/06-interface/",
+];
+// Mẫu đường dẫn bị bỏ qua (ví dụ script điều phối QA).
+const EXCLUDE_PATTERNS = [
+  /^scripts\/qa.*\.mjs$/,
+];
 // File bị bỏ qua theo tên.
-const EXCLUDE_FILES = new Set(["package-lock.json", "pnpm-lock.yaml", "yarn.lock", "tsconfig.tsbuildinfo", ".DS_Store"]);
-// Đuôi file nhị phân / nặng, AI chat không đọc được.
+const EXCLUDE_FILES = new Set([
+  "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "tsconfig.tsbuildinfo", ".DS_Store",
+]);
+// Đuôi file nhị phân / nặng hoặc khóa bí mật.
 const EXCLUDE_EXT = new Set([
   ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".woff", ".woff2", ".ttf", ".otf",
   ".zip", ".rar", ".7z", ".mp4", ".mov", ".pdf", ".log",
+  ".pem", ".key", ".p12", ".pfx",
 ]);
+
+function isExcludedFile(relPath) {
+  const name = basename(relPath);
+  if (EXCLUDE_FILES.has(name)) return true;
+  // Chặn mọi file .env* chứa secret, chỉ giữ lại .env.example.
+  if (name === ".env" || (name.startsWith(".env.") && name !== ".env.example")) return true;
+  if (EXCLUDE_EXT.has(extname(name).toLowerCase())) return true;
+  if (EXCLUDE_PREFIXES.some((p) => relPath.startsWith(p))) return true;
+  if (EXCLUDE_PATTERNS.some((re) => re.test(relPath))) return true;
+  return false;
+}
+
+const rel = (f) => relative(root, f).split(sep).join("/");
 
 function walk(dir, files = []) {
   for (const name of readdirSync(dir)) {
     const full = join(dir, name);
-    const st = statSync(full);
+    const st = lstatSync(full);
+    if (st.isSymbolicLink()) continue;
     if (st.isDirectory()) {
       if (!EXCLUDE_DIRS.has(name)) walk(full, files);
-    } else if (!EXCLUDE_FILES.has(name) && !EXCLUDE_EXT.has(extname(name).toLowerCase())) {
+    } else if (st.isFile() && !isExcludedFile(rel(full))) {
       files.push(full);
     }
   }
@@ -101,7 +128,6 @@ function makeZip(entries) {
 }
 
 const files = walk(root).sort();
-const rel = (f) => relative(root, f).split(sep).join("/");
 
 if (process.argv.includes("--list")) {
   console.log(files.map(rel).join("\n"));

@@ -40,6 +40,7 @@ type Props = {
   onSelectTask: (t: Task) => void;
   onCreateAt: (dateKey: string, startMinutes?: number) => void;
   onMoveEvent: (eventId: string, newDateKey: string, newStartMinutes?: number) => void;
+  flat?: boolean;
 };
 
 function coversDay(ev: CalEvent, key: string): boolean {
@@ -64,12 +65,12 @@ function toBlocks(items: Item[]): Block[] {
 
 export function WeekTable({
   cursor, today, events, tasks, calendars, weekStart, showWeekend, use24h,
-  onSelectDate, onSelectEvent, onSelectTask, onCreateAt, onMoveEvent,
+  onSelectDate, onSelectEvent, onSelectTask, onCreateAt, onMoveEvent, flat = false,
 }: Props) {
   const days = weekDays(cursor, weekStart, true).filter((date) =>
     showWeekend || (date.getDay() !== 0 && date.getDay() !== 6),
   );
-  const { wrapRef, zoom } = useFitZoom(MIN_TABLE_WIDTH);
+  const { wrapRef, zoom } = useFitZoom(flat ? 1 : MIN_TABLE_WIDTH);
 
   const columns = days.map((date) => {
     const key = toKey(date);
@@ -159,7 +160,7 @@ export function WeekTable({
   );
 
   return (
-    <div ref={wrapRef} className="wt-wrap" tabIndex={0} role="region" aria-label="Lịch tuần">
+    <div ref={wrapRef} className={flat ? "wt-wrap wt-flat" : "wt-wrap"} tabIndex={0} role="region" aria-label="Lịch tuần">
       <div className="wt-page" style={{ zoom }}>
         <div className="wt-caption">
           Tuần {isoWeekNumber(days[0])}: từ ngày {formatDateVi(days[0])} đến ngày {formatDateVi(days[days.length - 1])}
@@ -171,8 +172,8 @@ export function WeekTable({
               {columns.map((c) => (
                 <th key={c.key} scope="col" className={isSameDay(c.date, today) ? "wt-today" : undefined}>
                   <button type="button" onClick={() => onSelectDate(c.date)}>
-                    {weekdayFull(c.date)}
-                    <small>{pad(c.date.getDate())}/{pad(c.date.getMonth() + 1)}</small>
+                    {flat ? (c.date.getDay() === 0 ? "CN" : `T${c.date.getDay() + 1}`) : weekdayFull(c.date)}
+                    <small>{flat ? c.date.getDate() : `${pad(c.date.getDate())}/${pad(c.date.getMonth() + 1)}`}</small>
                   </button>
                 </th>
               ))}

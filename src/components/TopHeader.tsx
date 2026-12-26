@@ -1,6 +1,8 @@
 import {
   Bell,
+  EllipsisVertical,
   Menu,
+  PanelRight,
   Monitor,
   Moon,
   Search,
@@ -15,6 +17,8 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { formatClock, remainingText, type CountdownItem } from "../lib/countdown";
 import { formatDateVi } from "../lib/date";
+import type { DefaultView } from "../lib/settingsStore";
+import { CALENDAR_VIEWS } from "./calendar/CalendarToolbar";
 import type { ThemeMode } from "../lib/theme";
 
 export type AppSection = "calendar" | "tasks" | "countdown" | "activity" | "trash" | "settings";
@@ -35,6 +39,15 @@ type Props = {
   reminders: CountdownItem[];
   now: number;
   onOpenItem: (item: CountdownItem) => void;
+  /** Đầu trang lịch trên màn hình hẹp: segment, tiêu đề kỳ, chuông và menu. */
+  calendarHeader?: {
+    title: string;
+    subtitle: string;
+    view: DefaultView;
+    onViewChange: (view: DefaultView) => void;
+    showDetails: boolean;
+    onToggleDetails: () => void;
+  };
 };
 
 const THEME_LABEL: Record<ThemeMode, string> = {
@@ -66,7 +79,10 @@ export function TopHeader({
   reminders,
   now,
   onOpenItem,
+  calendarHeader,
 }: Props) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
   const ThemeIcon = themeMode === "light" ? Sun : themeMode === "dark" ? Moon : Monitor;
   const [bellOpen, setBellOpen] = useState(false);
   const [online, setOnline] = useState(() => navigator.onLine);
@@ -100,6 +116,180 @@ export function TopHeader({
       document.removeEventListener("keydown", onKey);
     };
   }, [bellOpen]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
+
+  const bell = (
+        <div ref={bellRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setBellOpen((v) => !v)}
+            title="Thông báo nhắc việc"
+            aria-label="Thông báo nhắc việc"
+            aria-expanded={bellOpen}
+            className={`${iconBtn} ${
+              bellOpen ? "bg-panel text-action" : "text-fg-muted hover:bg-panel hover:text-fg"
+            }`}
+          >
+            <Bell className="h-4 w-4" />
+            {reminders.length > 0 && (
+              <span
+                className={`absolute right-1.5 top-1.5 h-2 w-2 rounded-full ${
+                  overdueCount > 0 ? "bg-alert" : "bg-cal-amber"
+                }`}
+              />
+            )}
+          </button>
+
+          <div
+            className={`absolute right-0 top-full z-40 mt-2 w-[min(20rem,calc(100vw-24px))] origin-top-right rounded-[8px] border border-line bg-app p-3 shadow-lg transition-[opacity,transform] duration-250 ${
+              bellOpen ? "scale-100 opacity-100" : "pointer-events-none scale-95 opacity-0"
+            }`}
+            aria-hidden={!bellOpen}
+          >
+            <div className="mb-2 flex items-center justify-between">
+              <h2 className="font-display text-lg font-bold text-fg">Nhắc việc</h2>
+              <span className="text-xs tabular-nums text-fg-subtle">{reminders.length} mục</span>
+            </div>
+            {reminders.length === 0 ? (
+              <p className="rounded-[8px] border border-dashed border-line p-3 text-center text-xs text-fg-subtle">
+                Chưa có mục nào cần nhắc.
+              </p>
+            ) : (
+              <ul className="max-h-72 space-y-2 overflow-y-auto">
+                {reminders.map((item) => {
+                  const diff = item.target.getTime() - now;
+                  return (
+                    <li key={item.key}>
+                      <button
+                        type="button"
+                        tabIndex={bellOpen ? 0 : -1}
+                        onClick={() => {
+                          setBellOpen(false);
+                          onOpenItem(item);
+                        }}
+                        className={`flex w-full flex-col rounded-[8px] border border-l-[3px] px-3 py-2 text-left transition-colors ${
+                          diff <= 0
+                            ? "border-alert/40 border-l-alert bg-alert/10 hover:border-alert"
+                            : item.kind === "task"
+                              ? "border-cal-blue/35 border-l-cal-blue bg-cal-blue-soft/45 hover:border-cal-blue"
+                              : "border-cal-teal/35 border-l-cal-teal bg-cal-teal-soft/45 hover:border-cal-teal"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <span
+                            className={`rounded-[4px] px-2 py-1 text-xs font-semibold ${kindClass(item.kind)}`}
+                          >
+                            {item.kind === "task" ? "Công việc" : "Sự kiện"}
+                          </span>
+                          <span className="truncate text-sm font-medium text-fg">{item.title}</span>
+                        </span>
+                        <span
+                          className={`mt-1 text-xs tabular-nums ${diff <= 0 ? "font-semibold text-alert" : "text-fg-muted"}`}
+                        >
+                          {remainingText(diff)}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        </div>
+  );
+
+  if (calendarHeader) {
+    const { title, subtitle, view, onViewChange, showDetails, onToggleDetails } = calendarHeader;
+    const pick = (action: () => void) => () => {
+      setMenuOpen(false);
+      action();
+    };
+    return (
+      <header className="relative z-30 bg-app px-3 pt-3 pb-2">
+        <div role="tablist" aria-label="Chế độ xem lịch" className="grid grid-cols-5 rounded-[8px] bg-panel p-1">
+          {CALENDAR_VIEWS.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              role="tab"
+              aria-selected={view === v.id}
+              onClick={() => onViewChange(v.id)}
+              className={`h-11 whitespace-nowrap rounded-[6px] text-xs font-medium ${
+                view === v.id ? "bg-action font-semibold text-on-action" : "text-fg-muted"
+              }`}
+            >
+              {v.label}
+            </button>
+          ))}
+        </div>
+        <div className="mt-2 flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display text-xl font-bold leading-tight text-fg">{title}</h1>
+            {subtitle && <p className="text-xs tabular-nums text-fg-subtle">{subtitle}</p>}
+          </div>
+          {offline && (
+            <span role="status" aria-label="Mất mạng" className="text-alert">
+              <WifiOff className="h-4 w-4" />
+            </span>
+          )}
+          {bell}
+          <div ref={menuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((open) => !open)}
+              aria-label="Thêm"
+              aria-expanded={menuOpen}
+              className={`${iconBtn} text-fg-muted`}
+            >
+              <EllipsisVertical className="h-4 w-4" />
+            </button>
+            {menuOpen && (
+              <div className="absolute right-0 top-full z-40 mt-2 w-64 rounded-[8px] border border-line bg-app p-1 shadow-lg">
+                {nextItem && (
+                  <button type="button" className="flex min-h-11 w-full items-center gap-2 rounded-[8px] px-3 text-left text-sm text-fg hover:bg-panel" onClick={pick(() => onOpenItem(nextItem))}>
+                    <Timer className="h-4 w-4 shrink-0 text-action" />
+                    <span className="min-w-0 flex-1 truncate">{nextItem.title}</span>
+                    <span className="shrink-0 text-xs tabular-nums text-action">{formatClock(nextItem.target.getTime() - now)}</span>
+                  </button>
+                )}
+                <button type="button" className="flex min-h-11 w-full items-center gap-2 rounded-[8px] px-3 text-left text-sm text-fg hover:bg-panel" onClick={pick(onToggleDetails)}>
+                  <PanelRight className="h-4 w-4" />
+                  {showDetails ? "Ẩn chi tiết ngày" : "Chi tiết ngày"}
+                </button>
+                <button type="button" className="flex min-h-11 w-full items-center gap-2 rounded-[8px] px-3 text-left text-sm text-fg hover:bg-panel" onClick={pick(onCycleTheme)}>
+                  <ThemeIcon className="h-4 w-4" />
+                  {THEME_LABEL[themeMode]}
+                </button>
+                <button type="button" className="flex min-h-11 w-full items-center gap-2 rounded-[8px] px-3 text-left text-sm text-fg hover:bg-panel" onClick={pick(() => onSelectSection("trash"))}>
+                  <Trash2 className="h-4 w-4" />
+                  Thùng rác{trashCount > 0 ? ` (${trashCount})` : ""}
+                </button>
+                <button type="button" className="flex min-h-11 w-full items-center gap-2 rounded-[8px] px-3 text-left text-sm text-fg hover:bg-panel" onClick={pick(() => onSelectSection("settings"))}>
+                  <Settings className="h-4 w-4" />
+                  Cài đặt
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+    );
+  }
 
   return (
     <header className="relative z-30 flex h-14 shrink-0 items-center gap-2 border-b border-line bg-app px-3 lg:px-4">
@@ -197,83 +387,7 @@ export function TopHeader({
           <ThemeIcon className="h-4 w-4" />
         </button>
 
-        <div ref={bellRef} className="relative">
-          <button
-            type="button"
-            onClick={() => setBellOpen((v) => !v)}
-            title="Thông báo nhắc việc"
-            aria-label="Thông báo nhắc việc"
-            aria-expanded={bellOpen}
-            className={`${iconBtn} ${
-              bellOpen ? "bg-panel text-action" : "text-fg-muted hover:bg-panel hover:text-fg"
-            }`}
-          >
-            <Bell className="h-4 w-4" />
-            {reminders.length > 0 && (
-              <span
-                className={`absolute right-1.5 top-1.5 h-2 w-2 rounded-full ${
-                  overdueCount > 0 ? "bg-alert" : "bg-cal-amber"
-                }`}
-              />
-            )}
-          </button>
-
-          <div
-            className={`absolute right-0 top-full z-40 mt-2 w-[min(20rem,calc(100vw-24px))] origin-top-right rounded-[8px] border border-line bg-app p-3 shadow-lg transition-[opacity,transform] duration-250 ${
-              bellOpen ? "scale-100 opacity-100" : "pointer-events-none scale-95 opacity-0"
-            }`}
-            aria-hidden={!bellOpen}
-          >
-            <div className="mb-2 flex items-center justify-between">
-              <h2 className="font-display text-lg font-bold text-fg">Nhắc việc</h2>
-              <span className="text-xs tabular-nums text-fg-subtle">{reminders.length} mục</span>
-            </div>
-            {reminders.length === 0 ? (
-              <p className="rounded-[8px] border border-dashed border-line p-3 text-center text-xs text-fg-subtle">
-                Chưa có mục nào cần nhắc.
-              </p>
-            ) : (
-              <ul className="max-h-72 space-y-2 overflow-y-auto">
-                {reminders.map((item) => {
-                  const diff = item.target.getTime() - now;
-                  return (
-                    <li key={item.key}>
-                      <button
-                        type="button"
-                        tabIndex={bellOpen ? 0 : -1}
-                        onClick={() => {
-                          setBellOpen(false);
-                          onOpenItem(item);
-                        }}
-                        className={`flex w-full flex-col rounded-[8px] border border-l-[3px] px-3 py-2 text-left transition-colors ${
-                          diff <= 0
-                            ? "border-alert/40 border-l-alert bg-alert/10 hover:border-alert"
-                            : item.kind === "task"
-                              ? "border-cal-blue/35 border-l-cal-blue bg-cal-blue-soft/45 hover:border-cal-blue"
-                              : "border-cal-teal/35 border-l-cal-teal bg-cal-teal-soft/45 hover:border-cal-teal"
-                        }`}
-                      >
-                        <span className="flex items-center gap-2">
-                          <span
-                            className={`rounded-[4px] px-2 py-1 text-xs font-semibold ${kindClass(item.kind)}`}
-                          >
-                            {item.kind === "task" ? "Công việc" : "Sự kiện"}
-                          </span>
-                          <span className="truncate text-sm font-medium text-fg">{item.title}</span>
-                        </span>
-                        <span
-                          className={`mt-1 text-xs tabular-nums ${diff <= 0 ? "font-semibold text-alert" : "text-fg-muted"}`}
-                        >
-                          {remainingText(diff)}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-        </div>
+        {bell}
 
         <button
           type="button"
