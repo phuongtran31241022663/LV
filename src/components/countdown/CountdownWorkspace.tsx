@@ -31,7 +31,6 @@ export function CountdownWorkspace({
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="font-display text-2xl font-bold text-fg">Đếm ngược</h1>
-            <p className="text-sm text-fg-muted">Công việc và sự kiện sắp đến hạn, cập nhật từng giây.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex items-center gap-2 rounded-[8px] border border-action/40 bg-panel px-3 py-2 text-sm font-semibold text-fg">

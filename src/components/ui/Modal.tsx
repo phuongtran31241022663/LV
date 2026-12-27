@@ -159,17 +159,17 @@ export function Toast({
   return (
     <div
       role="status"
-      className="fixed bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+3.5rem)] left-3 right-[72px] z-50 flex items-center justify-between gap-3 rounded-[8px] border border-line-strong bg-fg px-4 py-3 text-sm text-app shadow-lg lg:bottom-6 lg:left-1/2 lg:right-auto lg:max-w-[calc(100vw-24px)] lg:-translate-x-1/2"
+      className="pointer-events-none fixed bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+3.5rem)] left-3 right-[72px] z-50 flex items-center justify-between gap-3 rounded-[8px] border border-line-strong bg-fg px-4 py-3 text-sm text-app shadow-lg lg:bottom-6 lg:left-1/2 lg:right-auto lg:max-w-[calc(100vw-24px)] lg:-translate-x-1/2"
     >
       <span>{toast.message}</span>
       {toast.onUndo && (
         <button
           type="button"
+          className="pointer-events-auto inline-flex items-center gap-1 rounded-[8px] bg-action px-3 py-1 text-xs font-medium text-on-action hover:bg-action-hover"
           onClick={() => {
             toast.onUndo?.();
             onDismiss();
           }}
-          className="inline-flex items-center gap-1 rounded-[8px] bg-action px-3 py-1 text-xs font-medium text-on-action hover:bg-action-hover"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           {toast.undoLabel ?? "Hoàn tác"}
@@ -179,7 +179,7 @@ export function Toast({
         type="button"
         onClick={onDismiss}
         aria-label="Đóng thông báo"
-        className="text-app/70 hover:text-app"
+        className="pointer-events-auto text-app/70 hover:text-app"
       >
         <X className="h-4 w-4" />
       </button>

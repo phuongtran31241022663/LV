@@ -170,7 +170,7 @@ export function WeekTable({
             <tr>
               <th scope="col">Giờ</th>
               {columns.map((c) => (
-                <th key={c.key} scope="col" className={isSameDay(c.date, today) ? "wt-today" : undefined}>
+                <th key={c.key} scope="col" className={[isSameDay(c.date, today) && "wt-today", isSameDay(c.date, cursor) && "wt-selected"].filter(Boolean).join(" ") || undefined}>
                   <button type="button" onClick={() => onSelectDate(c.date)}>
                     {flat ? (c.date.getDay() === 0 ? "CN" : `T${c.date.getDay() + 1}`) : weekdayFull(c.date)}
                     <small>{flat ? c.date.getDate() : `${pad(c.date.getDate())}/${pad(c.date.getMonth() + 1)}`}</small>

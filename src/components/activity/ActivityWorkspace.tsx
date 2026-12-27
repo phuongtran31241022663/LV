@@ -81,7 +81,6 @@ export function ActivityWorkspace({
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h1 className="font-display text-2xl font-bold text-fg">Hoạt động</h1>
-            <p className="text-sm text-fg-muted">Ghi nhận theo thời điểm hoặc khoảng thời gian thực tế.</p>
           </div>
           <span className="rounded-[8px] border border-action/30 bg-panel px-3 py-2 text-xs font-semibold text-fg-muted">
             {activities.filter((a) => a.status === "in_progress").length} đang ghi

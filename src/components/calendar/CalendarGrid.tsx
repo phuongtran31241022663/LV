@@ -126,6 +126,8 @@ export function CalendarGrid({
                         type="button"
                         onClick={() => onJumpToDay(cell)}
                         className={`relative flex h-7 flex-col items-center justify-center rounded-[6px] tabular-nums ${
+                          inMonth && isSameDay(cell, cursor) ? "ring-2 ring-inset ring-action " : ""
+                        }${
                           !inMonth
                             ? "text-fg-subtle"
                             : isTodayCell

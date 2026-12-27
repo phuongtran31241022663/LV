@@ -180,7 +180,7 @@ Mã `FR-<NHÓM>-<số>`. Ưu tiên (Must/Should/Could) là đề xuất, chưa �
 | Mã | Yêu cầu | Story | Ưu tiên |
 |---|---|---|---|
 | FR-UX-001 | Bỏ nút tạo mới dạng FAB nổi; chuyển nút "Tạo sự kiện" vào toolbar Lịch (`CalendarToolbar`), giữ nguyên nút tạo trong Công việc/Hoạt động. | — | Should |
-| FR-UX-002 | Đã bỏ phím tắt toàn cục (`N`, `/`, `Ctrl/Cmd+K`) và nhãn phím tắt trên giao diện theo quyết định ngày 25/12/2026; vẫn giữ `Esc`/`Tab` cho hộp thoại và popover truy cập (a11y). | — | Should |
+| FR-UX-002 | Đã bỏ phím tắt toàn cục (`N`, `/`, `Ctrl/Cmd+K`) và nhãn phím tắt trên giao diện theo quyết định ngày 25/12/2026; vẫn giữ `Esc`/`Tab` cho hộp thoại và popover truy cập (a11y). Ngày 27/12/2026 chủ dự án thêm phím mũi tên trong mục Lịch: `←`/`→` đổi 1 ngày, `↑`/`↓` đổi 1 tuần. | — | Should |
 | FR-UX-003 | Top header có chip đếm ngược mục sắp tới sớm nhất (Event + Task) dạng "2 ngày 03:12:45", cập nhật mỗi giây; bấm chip mở chi tiết mục; mục sớm nhất (chưa quá hạn) được làm nổi bật trong mục Đếm ngược. | — | Should |
 | FR-UX-004 | Biểu tượng chuông mở popover liệt kê mục quá hạn/sắp tới; bấm để mở mục. | — | Should |
 | FR-UX-005 | Ô tìm kiếm chung lọc Event, Task và Activity theo tiêu đề hoặc ghi chú, giữ kết quả phù hợp với mục đang xem. | — | Should |

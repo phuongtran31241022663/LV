@@ -57,6 +57,7 @@ export function MonthTable({
                   const classes = [
                     date.getMonth() !== cursor.getMonth() && "wt-outside",
                     isSameDay(date, today) && "wt-today",
+                    isSameDay(date, cursor) && "wt-selected",
                   ].filter(Boolean).join(" ");
                   return (
                     <td

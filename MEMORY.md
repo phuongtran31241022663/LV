@@ -40,6 +40,12 @@
 
 ## Việc ưu tiên tiếp theo
 
+- 26/12/2026: sửa click-through cho Toast để chạm mục lịch trên mobile mở được chi tiết khi Toast còn hiển thị; đã tái hiện và kiểm bằng Playwright Chromium giả lập, chưa thử máy thật.
+
+- 26/12/2026: tinh gọn tiêu đề Hoạt động/Đếm ngược; bộ lọc trạng thái Công việc là dropdown, chế độ xem là segment control, thống kê căn phải cạnh tiêu đề. Chưa kiểm tra máy thật.
+
+- 26/12/2026: sửa bố cục Cài đặt trên điện thoại (xem CHANGELOG). Đã chụp kiểm ở 320/390/1280 px trên Chromium giả lập; chưa thử máy thật. Nút Back của Android chưa quay về danh sách nhóm.
+
 - 26/12/2026: đã làm phương án C cho lịch trên điện thoại (xem CHANGELOG). Build và test đơn vị chạy xong; 6 test vuốt/bố cục đạt trên Chromium giả lập; chưa thử trên điện thoại thật. 12 test E2E cũ không đạt, giống hệt bản trước khi sửa; 2 test tài liệu lỗi vì bản zip thiếu `QA/`.
 
 - 26/12/2026: chuẩn hóa `WeekTable.css` theo design system (`var(--font-sans)`, `var(--space-xs)`/`var(--space-sm)`, `tabular-nums`, nền `--c-panel`/`--c-panel-soft`) và sửa `days[days.length - 1]` trong `WeekTable.tsx` khi ẩn cuối tuần. Chưa chạy Playwright cho bố cục bảng mới.

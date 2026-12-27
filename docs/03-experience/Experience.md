@@ -1,6 +1,6 @@
 # Trải nghiệm người dùng
 
-> **Cập nhật:** 17/12/2026 · **Liên quan:** [DESIGN](DESIGN.md) · [User Stories](../02-requirements/User-Stories.md)
+> **Cập nhật:** 26/12/2026 · **Liên quan:** [DESIGN](DESIGN.md) · [User Stories](../02-requirements/User-Stories.md)
 
 Cách người dùng thao tác với LichViet. Màu, chữ, khoảng cách nằm ở [DESIGN.md](DESIGN.md). Việc chưa làm xem [TODO.md](../01-project/TODO.md).
 
@@ -43,7 +43,7 @@ Cách người dùng thao tác với LichViet. Màu, chữ, khoảng cách nằm
 
 **Tạo/sửa Event.** `N`, FAB hoặc nhấp đúp ô ngày → nhập tiêu đề (bắt buộc), thời gian hoặc Cả ngày, Calendar, nhắc (mặc định 10 phút; Cả ngày 09:00). Kéo-thả để đổi giờ. Với Event lặp, khi sửa/xóa hỏi phạm vi: *Chỉ lần này / Lần này và các lần sau / Toàn bộ chuỗi*.
 
-**Task.** Mục Công việc: Danh sách hoặc Ma trận Eisenhower (nhớ lựa chọn). Hạn "chỉ ngày" hoặc "ngày + giờ"; trạng thái Chưa xong / Quá hạn / Hoàn thành tự xác định. Task cha hiện tiến độ Task con (một cấp).
+**Task.** Mục Công việc: Danh sách hoặc Ma trận Eisenhower (nhớ lựa chọn), chuyển chế độ bằng segment control; lọc trạng thái bằng dropdown. Thống kê việc đang mở và quá hạn nằm đối diện tiêu đề. Hạn "chỉ ngày" hoặc "ngày + giờ"; trạng thái Chưa xong / Quá hạn / Hoàn thành tự xác định. Task cha hiện tiến độ Task con (một cấp).
 
 **Đếm ngược.** Chip trên header hiện mục sớm nhất dạng `2 ngày 03:12:45`, cập nhật mỗi giây. Mục Đếm ngược liệt kê tất cả, mục sớm nhất được tô nổi; Task quá hạn hiện thời gian đã quá hạn.
 

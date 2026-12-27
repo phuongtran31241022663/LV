@@ -32,6 +32,7 @@ import { useMedia } from "./lib/useMedia";
 import { useNow } from "./lib/useNow";
 import { isAwayFromToday } from "./lib/mobileCalendar";
 import { useSwipe } from "./lib/useSwipe";
+import { arrowTarget, isArrowKeyTaken } from "./lib/keyboardNav";
 import { CountdownWorkspace } from "./components/countdown/CountdownWorkspace";
 import { ActivityWorkspace } from "./components/activity/ActivityWorkspace";
 import { TrashWorkspace } from "./components/trash/TrashWorkspace";
@@ -419,6 +420,22 @@ function Workspace({ settingsStore }: { settingsStore: ReturnType<typeof useSett
     });
   }
 
+  // Chỉ chế độ Ngày/Tuần khi ẩn cuối tuần mới bỏ qua T7, CN (Ngày vẫn hiện mọi ngày).
+  const skipWeekend = view === "week" && !settings.showWeekend;
+  useEffect(() => {
+    if (section !== "calendar") return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (isArrowKeyTaken(event)) return;
+      const next = arrowTarget(event.key, cursor, skipWeekend);
+      if (!next) return;
+      event.preventDefault();
+      setCursor(next);
+      setSelectedCalendarItem(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [cursor, section, skipWeekend]);
+
   const loading = !(calendarStore.ready && taskStore.ready && activityStore.ready);
   // Điện thoại và máy tính bảng: lịch phẳng, cả trang cuộn một lần.
   const flatCalendar = !isDesktop && section === "calendar";
@@ -445,6 +462,10 @@ function Workspace({ settingsStore }: { settingsStore: ReturnType<typeof useSett
         use24h: settings.use24h,
         now,
         selectedItem: selectedCalendarItem,
+        onStepDay: (direction: -1 | 1) => {
+          const next = arrowTarget(direction < 0 ? "ArrowLeft" : "ArrowRight", cursor, skipWeekend);
+          if (next) setCursor(next);
+        },
         onClearSelectedItem: () => setSelectedCalendarItem(null),
         onSelectEvent: openEventDetail,
         onSelectTask: openTaskDetailInCalendar,

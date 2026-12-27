@@ -338,41 +338,17 @@ export function TasksWorkspace({
     <div className="flex flex-1 flex-col overflow-hidden bg-app">
       {/* Toolbar Tasks */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-app px-5 py-3">
-        <div>
+        <div className="flex w-full flex-wrap items-baseline justify-between gap-x-3 gap-y-1 lg:w-auto lg:flex-1">
           <h1 className="font-display text-2xl font-bold text-fg">Quản lý Công việc</h1>
-          <p className="text-xs text-fg-subtle">
+          <p className="ml-auto shrink-0 text-right text-xs text-fg-subtle">
             {parents.filter((t) => !t.done).length} việc đang mở •{" "}
             {parents.filter((t) => getTaskStatus(t, now) === "overdue").length} quá hạn
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Lọc trạng thái */}
-          <div className="inline-flex rounded-[8px] border border-line-control bg-panel p-1">
-            {(
-              [
-                { id: "all", label: "Tất cả" },
-                { id: "incomplete", label: "Chưa xong" },
-                { id: "overdue", label: "Quá hạn" },
-                { id: "completed", label: "Đã xong" },
-              ] as const
-            ).map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setFilter(f.id)}
-                className={`h-7 rounded-[6px] px-3 text-xs font-medium pointer-coarse:h-11 ${
-                  filter === f.id ? "bg-app text-fg shadow-xs" : "text-fg-muted hover:text-fg"
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-
-          {/* US-07: Chuyển chế độ xem Danh sách / Eisenhower Matrix */}
+        <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto">
           <div
-            role="tablist"
+            role="group"
             aria-label="Chế độ xem công việc"
             className="inline-flex rounded-[8px] border border-line-control bg-panel p-1"
           >
@@ -381,8 +357,7 @@ export function TasksWorkspace({
               return (
                 <button
                   key={v.id}
-                  role="tab"
-                  aria-selected={active}
+                  aria-pressed={active}
                   type="button"
                   onClick={() => onChangeTaskView(v.id)}
                   className={`inline-flex h-7 items-center gap-2 rounded-[6px] px-3 text-xs font-medium pointer-coarse:h-11 ${
@@ -395,6 +370,20 @@ export function TasksWorkspace({
               );
             })}
           </div>
+
+          <label className="sr-only" htmlFor="task-status-filter">Lọc công việc theo trạng thái</label>
+          <select
+            id="task-status-filter"
+            aria-label="Lọc công việc theo trạng thái"
+            value={filter}
+            onChange={(event) => setFilter(event.target.value as FilterMode)}
+            className="h-8 min-w-[132px] rounded-[8px] border border-line-control bg-panel px-3 text-xs font-medium text-fg pointer-coarse:h-11"
+          >
+            <option value="all">Tất cả</option>
+            <option value="incomplete">Chưa xong</option>
+            <option value="overdue">Quá hạn</option>
+            <option value="completed">Đã xong</option>
+          </select>
 
           <button
             type="button"

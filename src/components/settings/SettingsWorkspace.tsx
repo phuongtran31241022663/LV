@@ -1,5 +1,5 @@
-import { Bell, Calendar as CalendarIcon, Check, Database, Download, LogOut, Palette, Pencil, Plus, RefreshCw, Upload } from "lucide-react";
-import { cloneElement, isValidElement, useId, useState, type ReactNode } from "react";
+import { ArrowLeft, Bell, Calendar as CalendarIcon, Check, ChevronRight, Database, Download, LogOut, Palette, Pencil, Plus, RefreshCw, Upload } from "lucide-react";
+import { cloneElement, isValidElement, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { TONE_STYLES, type CalendarGroup } from "../../lib/calendars";
 import type { AppSettings, DefaultView } from "../../lib/settingsStore";
 import type { ThemeMode } from "../../lib/theme";
@@ -53,7 +53,8 @@ function Switch({
   );
 }
 
-function Row({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+/** `stack`: trên điện thoại đưa nút xuống dưới mô tả và giãn hết chiều ngang. */
+function Row({ title, hint, stack, children }: { title: string; hint?: string; stack?: boolean; children: ReactNode }) {
   const titleId = useId();
   // A bare select/input takes the row title as its accessible name.
   const control =
@@ -61,8 +62,12 @@ function Row({ title, hint, children }: { title: string; hint?: string; children
       ? cloneElement(children, { "aria-labelledby": titleId })
       : children;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-4 last:border-b-0">
-      <div className="min-w-0">
+    <div
+      className={`flex justify-between gap-3 border-b border-line py-4 last:border-b-0 ${
+        stack ? "flex-col sm:flex-row sm:items-center" : "flex-wrap items-center"
+      }`}
+    >
+      <div className="min-w-0 flex-1">
         <div id={titleId} className="text-sm font-medium text-fg">{title}</div>
         {hint && <div className="mt-1 text-xs text-fg-subtle">{hint}</div>}
       </div>
@@ -119,6 +124,17 @@ export function SettingsWorkspace({
   onLogout: () => void;
 }) {
   const [group, setGroup] = useState<Group>("appearance");
+  // Điện thoại (< md): hiện danh sách mục trước, chạm vào mới mở trang chi tiết.
+  const [detailOpen, setDetailOpen] = useState(false);
+  const backRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const wasOpen = useRef(false);
+  // Chuyển màn thì đưa focus theo; trên desktop nút Quay lại bị ẩn nên focus() không có tác dụng.
+  useEffect(() => {
+    if (detailOpen) backRef.current?.focus();
+    else if (wasOpen.current) navRef.current?.querySelector<HTMLElement>("[aria-current]")?.focus();
+    wasOpen.current = detailOpen;
+  }, [detailOpen]);
   const [disconnectEmail, setDisconnectEmail] = useState<string | null>(null);
   const reminderOn = settings.defaultEventReminderMin !== null;
   const reminderValue = settings.defaultEventReminderMin ?? 10;
@@ -128,13 +144,19 @@ export function SettingsWorkspace({
 
   return (
     <main id="main" className="flex min-h-0 flex-1 flex-col md:flex-row">
-      {/* Sidebar riêng cho các nhóm cài đặt */}
+      {/* Desktop: sidebar các nhóm. Điện thoại: màn danh sách. */}
       <aside
         aria-label="Nhóm cài đặt"
-        className="shrink-0 border-b border-line bg-panel p-3 md:w-64 md:border-b-0 md:border-r"
+        className={`min-h-0 overflow-y-auto p-4 pb-40 md:block md:w-64 md:shrink-0 md:border-r md:border-line md:bg-panel md:p-3 ${
+          detailOpen ? "hidden" : "flex-1 md:flex-none"
+        }`}
       >
-        <h1 className="px-2 pb-3 font-display text-2xl font-bold text-fg">Cài đặt</h1>
-        <nav className="flex gap-1 overflow-x-auto md:flex-col" aria-label="Nhóm cài đặt">
+        <h1 className="px-1 pb-3 font-display text-2xl font-bold text-fg md:px-2">Cài đặt</h1>
+        <nav
+          ref={navRef}
+          className="flex flex-col overflow-hidden rounded-[8px] border border-line bg-panel md:gap-1 md:overflow-visible md:border-0"
+          aria-label="Nhóm cài đặt"
+        >
           {GROUPS.map((g) => {
             const Icon = g.icon;
             const active = group === g.id;
@@ -142,25 +164,42 @@ export function SettingsWorkspace({
               <button
                 key={g.id}
                 type="button"
-                onClick={() => setGroup(g.id)}
+                onClick={() => {
+                  setGroup(g.id);
+                  setDetailOpen(true);
+                }}
                 aria-current={active ? "page" : undefined}
-                className={`flex h-10 shrink-0 items-center gap-3 rounded-[8px] px-3 text-left text-sm ${
+                className={`flex h-14 shrink-0 items-center gap-3 border-b border-line px-4 text-left text-sm font-medium text-fg last:border-b-0 md:h-10 md:rounded-[8px] md:border-b-0 md:px-3 ${
                   active
-                    ? "bg-cal-blue-soft font-semibold text-cal-blue"
-                    : "font-medium text-fg-muted hover:bg-app hover:text-fg"
+                    ? "md:bg-cal-blue-soft md:font-semibold md:text-cal-blue"
+                    : "md:text-fg-muted md:hover:bg-app md:hover:text-fg"
                 }`}
               >
-                <Icon className="h-4 w-4" />
-                <span className="whitespace-nowrap">{g.label}</span>
+                <Icon className="h-5 w-5 shrink-0 md:h-4 md:w-4" />
+                <span className="min-w-0 flex-1 truncate">{g.label}</span>
+                <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-fg-subtle md:hidden" />
               </button>
             );
           })}
         </nav>
       </aside>
 
-      {/* Nội dung cài đặt bên phải */}
-      <section aria-label="Nội dung cài đặt" className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+      {/* Nội dung nhóm đang chọn */}
+      <section
+        key={group}
+        aria-label="Nội dung cài đặt"
+        className={`min-h-0 flex-1 overflow-y-auto p-4 pb-40 sm:p-6 sm:pb-40 md:block lg:pb-6 ${detailOpen ? "" : "hidden"}`}
+      >
         <div className="mx-auto max-w-2xl">
+          <button
+            ref={backRef}
+            type="button"
+            onClick={() => setDetailOpen(false)}
+            className="-ml-2 mb-2 inline-flex h-11 items-center gap-2 rounded-[8px] px-2 text-sm font-semibold text-action md:hidden"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Cài đặt
+          </button>
           {group === "appearance" && (
             <>
               <h2 className="font-display text-xl font-bold text-fg">Giao diện & định dạng</h2>
@@ -232,11 +271,11 @@ export function SettingsWorkspace({
                     onChange={(v) => onUpdate({ showTaskLayer: v })}
                   />
                 </Row>
-                <Row title="Khóa ứng dụng" hint="Xóa mã phiên cục bộ và yêu cầu nhập lại PIN.">
+                <Row stack title="Khóa ứng dụng" hint="Xóa mã phiên cục bộ và yêu cầu nhập lại PIN.">
                   <button
                     type="button"
                     onClick={onLogout}
-                    className="inline-flex h-10 items-center gap-2 rounded-[8px] border border-alert/40 px-3 text-xs font-semibold text-alert hover:bg-alert/10"
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-[8px] sm:h-10 border border-alert/40 px-3 text-xs font-semibold text-alert hover:bg-alert/10"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     Đăng xuất
@@ -404,11 +443,12 @@ export function SettingsWorkspace({
               <h2 className="font-display text-xl font-bold text-fg">Dữ liệu cục bộ</h2>
               <div className="mt-2 rounded-[8px] border border-line bg-panel px-4">
                 <Row
+                  stack
                   title="Đồng bộ nhiều thiết bị"
                   hint="Drive chỉ đồng bộ khi ứng dụng đang mở; khi mất mạng dữ liệu cục bộ vẫn dùng bình thường."
                 >
-                  <div className="flex flex-wrap items-center justify-end gap-2">
-                    <div className="text-right text-xs text-fg-muted" role="status" aria-live="polite">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+                    <div className="text-xs sm:text-right text-fg-muted" role="status" aria-live="polite">
                       {driveStatus === "syncing" && "Đang đồng bộ..."}
                       {driveStatus === "success" && "Đồng bộ thành công"}
                       {driveStatus === "error" && <span className="text-alert">Đồng bộ lỗi: {driveError}</span>}
@@ -421,25 +461,25 @@ export function SettingsWorkspace({
                       type="button"
                       onClick={onDriveSync}
                       disabled={driveBusy}
-                      className="inline-flex h-9 items-center gap-2 rounded-[8px] border border-line-control bg-app px-3 text-xs font-semibold text-fg hover:bg-line/40 disabled:cursor-not-allowed disabled:opacity-45"
+                      className="inline-flex h-11 items-center justify-center gap-2 rounded-[8px] border border-line-control bg-app px-3 text-xs font-semibold text-fg hover:bg-line/40 disabled:cursor-not-allowed disabled:opacity-45 sm:h-9"
                     >
                       <RefreshCw className={`h-3.5 w-3.5 ${driveBusy ? "animate-spin" : ""}`} />
                       {driveBusy ? "Đang đồng bộ..." : "Đồng bộ"}
                     </button>
                   </div>
                 </Row>
-                <Row title="Xuất bản sao JSON" hint="PIN và thông tin xác thực Google không được đưa vào tệp.">
+                <Row stack title="Xuất bản sao JSON" hint="PIN và thông tin xác thực Google không được đưa vào tệp.">
                   <button
                     type="button"
                     onClick={onExport}
-                    className="inline-flex h-9 items-center gap-2 rounded-[8px] border border-line-control bg-app px-3 text-xs font-semibold text-fg hover:bg-line/40"
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-[8px] border border-line-control bg-app px-3 text-xs font-semibold text-fg hover:bg-line/40 sm:h-9"
                   >
                     <Download className="h-3.5 w-3.5" />
                     Xuất dữ liệu
                   </button>
                 </Row>
-                <Row title="Nhập bản sao JSON" hint="Dữ liệu được hợp nhất; dữ liệu hiện có và PIN không bị xóa.">
-                  <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-[8px] border border-line-control bg-app px-3 text-xs font-semibold text-fg hover:bg-line/40">
+                <Row stack title="Nhập bản sao JSON" hint="Dữ liệu được hợp nhất; dữ liệu hiện có và PIN không bị xóa.">
+                  <label className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 sm:h-9 rounded-[8px] border border-line-control bg-app px-3 text-xs font-semibold text-fg hover:bg-line/40">
                     <Upload className="h-3.5 w-3.5" />
                     Chọn tệp
                     <input

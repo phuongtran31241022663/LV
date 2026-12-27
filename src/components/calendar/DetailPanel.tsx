@@ -5,6 +5,8 @@ import {
   Bell,
   Calendar as CalendarIcon,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Circle,
   Clock,
   MapPin,
@@ -32,6 +34,7 @@ export type DetailPanelProps = {
   now: number;
   selectedItem: CalendarSelectedItem | null;
   onClearSelectedItem: () => void;
+  onStepDay: (direction: -1 | 1) => void;
   onSelectEvent: (e: CalEvent) => void;
   onSelectTask: (t: Task) => void;
   onEditEvent: (e: CalEvent) => void;
@@ -367,6 +370,7 @@ function DetailPanelContent(props: DetailPanelProps) {
     now,
     selectedItem,
     onClearSelectedItem,
+    onStepDay,
     onSelectEvent,
     onSelectTask,
     onEditEvent,
@@ -420,20 +424,38 @@ function DetailPanelContent(props: DetailPanelProps) {
 
   return (
     <>
-      <div className="flex items-center justify-between border-b border-line px-4 py-3">
-        <div>
-          <div className="text-xs font-medium text-fg-subtle">{dayLabel(date)}</div>
-          <div className="font-display text-lg font-bold text-fg">{formatDateVi(date)}</div>
+      <div className="flex items-center justify-between gap-1 border-b border-line px-2 py-3">
+        <div className="flex min-w-0 items-center">
+          <button
+            type="button"
+            onClick={() => onStepDay(-1)}
+            aria-label="Ngày trước"
+            className="inline-flex h-9 w-7 shrink-0 items-center justify-center rounded-[8px] text-fg-muted hover:bg-app hover:text-action pointer-coarse:h-11 pointer-coarse:w-9"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <div className="text-center">
+            <div className="text-xs font-medium text-fg-subtle">{dayLabel(date)}</div>
+            <div className="font-display text-lg font-bold tabular-nums text-fg">{formatDateVi(date)}</div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onStepDay(1)}
+            aria-label="Ngày sau"
+            className="inline-flex h-9 w-7 shrink-0 items-center justify-center rounded-[8px] text-fg-muted hover:bg-app hover:text-action pointer-coarse:h-11 pointer-coarse:w-9"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
         </div>
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={() => onCreateEventOnDate(key)}
             title="Thêm sự kiện vào ngày này"
-            className="inline-flex h-8 items-center gap-1 rounded-[8px] bg-action px-3 text-xs font-semibold text-on-action hover:bg-action-hover"
+            aria-label="Thêm sự kiện vào ngày này"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-action text-on-action hover:bg-action-hover"
           >
-            <Plus className="h-3.5 w-3.5" />
-            Thêm
+            <Plus className="h-4 w-4" />
           </button>
           <button
             type="button"
