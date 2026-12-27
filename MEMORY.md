@@ -1,6 +1,6 @@
 # Bộ nhớ dự án
 
-> **Cập nhật:** 26/12/2026
+> **Cập nhật:** 27/12/2026
 
 ## Hiện trạng
 
@@ -39,6 +39,8 @@
 - 24/12/2026: sự kiện cả ngày nhắc mặc định 09:00 hôm trước (900 phút).
 
 ## Việc ưu tiên tiếp theo
+
+- 27/12/2026: kiểm tra `D:\Downloads\lichviet-cai-dat-mobile` (trùng `SettingsWorkspace.tsx` đã có ở commit `b233c62`, GitHub Pages run `52052871580` đã deploy `index-CyvQWhlX.js` chứa code mới). Nguyên nhân bản cài cũ vẫn hiện giao diện cũ: `src/lib/pwa.ts` chưa xử lý `onNeedRefresh`/`SKIP_WAITING` nên SW cũ tiếp tục phục vụ cache cũ. Đã thêm `UpdateBanner` (vẫn giữ `registerType: "prompt"` theo ADR 008) và `visibilitychange` update check; nâng vùng chạm Cài đặt mobile lên `>= 44 px`, giãn ngang nút Google, đồng bộ `history.pushState`/`popstate` cho nút Back Android, và thêm `tests/e2e/mobile-settings.spec.ts`. Chưa push lên GitHub và chưa thử máy thật.
 
 - 26/12/2026: sửa click-through cho Toast để chạm mục lịch trên mobile mở được chi tiết khi Toast còn hiển thị; đã tái hiện và kiểm bằng Playwright Chromium giả lập, chưa thử máy thật.
 

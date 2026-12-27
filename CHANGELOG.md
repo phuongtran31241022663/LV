@@ -7,6 +7,7 @@ Tất cả thay đổi đáng chú ý được ghi tại file này. Định dạ
 ## [Unreleased]
 
 ### Changed
+- 27/12/2026: thêm thông báo `"Có bản cập nhật mới"` với nút **Cập nhật** (`src/lib/pwa.ts`, `src/components/UpdateBanner.tsx`, `src/main.tsx`) và kiểm tra bản mới khi quay lại app (`visibilitychange`), giữ nguyên ADR 008 (không tự tải lại khi đang sửa). Hoàn thiện Cài đặt trên điện thoại (`SettingsWorkspace.tsx`): nâng vùng chạm các nút Google/Lịch/Chủ đề/select lên `>= 44 px` trên mobile, giãn ngang nút Google, và đồng bộ lịch sử trình duyệt để nút Back của Android quay về danh sách nhóm. Thêm `tests/e2e/mobile-settings.spec.ts`.
 - 27/12/2026: mục Lịch dùng phím mũi tên để đổi ngày đang chọn (`←`/`→` 1 ngày, `↑`/`↓` 1 tuần, `keyboardNav.ts`); ngày đang chọn có viền trong tuần/tháng/năm; panel Chi tiết thêm nút ‹ › cạnh tên ngày. Cập nhật `FR-UX-002`.
 - 26/12/2026: Toast không còn chặn thao tác với nội dung bên dưới; nút Hoàn tác/Đóng vẫn nhận click. Sửa trường hợp chạm sự kiện lịch trên điện thoại bị lớp thông báo che.
 - 26/12/2026: bỏ câu mô tả dưới tiêu đề Hoạt động/Đếm ngược; chuyển lọc trạng thái Công việc sang dropdown, giữ Danh sách/Ma trận Eisenhower dạng segment control và căn thống kê sang phải đối diện tiêu đề.

@@ -22,7 +22,7 @@ function reminderLabel(min: number) {
   return `${min} phút trước`;
 }
 
-const selectClass = "h-10 rounded-[8px] border border-line-control bg-app px-3 text-sm text-fg";
+const selectClass = "h-11 rounded-[8px] border border-line-control bg-app px-3 text-sm text-fg sm:h-10";
 
 function Switch({
   checked,
@@ -129,12 +129,42 @@ export function SettingsWorkspace({
   const backRef = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const wasOpen = useRef(false);
+  const pushedHistoryRef = useRef(false);
   // Chuyển màn thì đưa focus theo; trên desktop nút Quay lại bị ẩn nên focus() không có tác dụng.
   useEffect(() => {
     if (detailOpen) backRef.current?.focus();
     else if (wasOpen.current) navRef.current?.querySelector<HTMLElement>("[aria-current]")?.focus();
     wasOpen.current = detailOpen;
   }, [detailOpen]);
+  // Trên điện thoại, đồng bộ detailOpen với lịch sử trình duyệt để nút Back của Android quay về danh sách nhóm.
+  useEffect(() => {
+    const onPopState = () => {
+      if (pushedHistoryRef.current) {
+        pushedHistoryRef.current = false;
+        setDetailOpen(false);
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => {
+      window.removeEventListener("popstate", onPopState);
+      pushedHistoryRef.current = false;
+    };
+  }, []);
+  function openGroup(id: Group) {
+    setGroup(id);
+    if (!detailOpen && window.matchMedia("(max-width: 767px)").matches) {
+      window.history.pushState({ lichvietSettingsDetail: true }, "");
+      pushedHistoryRef.current = true;
+    }
+    setDetailOpen(true);
+  }
+  function closeDetail() {
+    if (pushedHistoryRef.current) {
+      window.history.back();
+      return;
+    }
+    setDetailOpen(false);
+  }
   const [disconnectEmail, setDisconnectEmail] = useState<string | null>(null);
   const reminderOn = settings.defaultEventReminderMin !== null;
   const reminderValue = settings.defaultEventReminderMin ?? 10;
@@ -164,10 +194,7 @@ export function SettingsWorkspace({
               <button
                 key={g.id}
                 type="button"
-                onClick={() => {
-                  setGroup(g.id);
-                  setDetailOpen(true);
-                }}
+                onClick={() => openGroup(g.id)}
                 aria-current={active ? "page" : undefined}
                 className={`flex h-14 shrink-0 items-center gap-3 border-b border-line px-4 text-left text-sm font-medium text-fg last:border-b-0 md:h-10 md:rounded-[8px] md:border-b-0 md:px-3 ${
                   active
@@ -194,7 +221,7 @@ export function SettingsWorkspace({
           <button
             ref={backRef}
             type="button"
-            onClick={() => setDetailOpen(false)}
+            onClick={closeDetail}
             className="-ml-2 mb-2 inline-flex h-11 items-center gap-2 rounded-[8px] px-2 text-sm font-semibold text-action md:hidden"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -218,7 +245,7 @@ export function SettingsWorkspace({
                         type="button"
                         onClick={() => onSetTheme(mode)}
                         aria-pressed={themeMode === mode}
-                        className={`h-8 rounded-[6px] px-3 text-xs font-medium ${
+                        className={`h-11 rounded-[6px] px-3 text-xs font-medium sm:h-8 ${
                           themeMode === mode ? "bg-action text-on-action" : "text-fg-muted hover:text-fg"
                         }`}
                       >
@@ -337,12 +364,12 @@ export function SettingsWorkspace({
                   </p>
                 )}
                 {googleError && <p className="mt-3 text-xs font-medium text-alert">{googleError}</p>}
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                   <button
                     type="button"
                     onClick={onGoogleConnect}
                     disabled={!googleConfigured || googleBusy}
-                    className="inline-flex h-9 items-center gap-2 rounded-[8px] bg-action px-3 text-xs font-semibold text-on-action hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-45"
+                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[8px] bg-action px-3 text-xs font-semibold text-on-action hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-45 sm:h-9 sm:w-auto"
                   >
                     <RefreshCw className={`h-3.5 w-3.5 ${googleBusy ? "animate-spin" : ""}`} />
                     {googleBusy ? "Đang kết nối..." : "Liên kết tài khoản Google"}
@@ -352,7 +379,7 @@ export function SettingsWorkspace({
                       type="button"
                       onClick={onGoogleSync}
                       disabled={!googleConfigured || googleBusy}
-                      className="inline-flex h-9 items-center gap-2 rounded-[8px] border border-line-control bg-app px-3 text-xs font-semibold text-fg hover:bg-line/40 disabled:cursor-not-allowed disabled:opacity-45"
+                      className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[8px] border border-line-control bg-app px-3 text-xs font-semibold text-fg hover:bg-line/40 disabled:cursor-not-allowed disabled:opacity-45 sm:h-9 sm:w-auto"
                     >
                       Đồng bộ ngay
                     </button>
@@ -360,18 +387,18 @@ export function SettingsWorkspace({
                 </div>
                 <div className="mt-4 space-y-2">
                   {settings.linkedAccounts.map((account) => (
-                    <div key={account.email} className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-line bg-app px-3 py-2">
+                    <div key={account.email} className="flex flex-col gap-3 rounded-[8px] border border-line bg-app px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0">
                         <div className="truncate text-sm font-medium text-fg">{account.name || account.email}</div>
                         <div className="truncate text-xs text-fg-muted">{account.email} · đồng bộ {new Date(account.syncedAt).toLocaleString("vi-VN")}</div>
                       </div>
                       {disconnectEmail === account.email ? (
-                        <div className="flex items-center gap-2">
-                          <button type="button" onClick={() => { onGoogleDisconnect(account.email); setDisconnectEmail(null); }} className="h-8 rounded-[8px] bg-alert px-3 text-xs font-semibold text-white">Xác nhận xóa cục bộ</button>
-                          <button type="button" onClick={() => setDisconnectEmail(null)} className="h-8 rounded-[8px] border border-line-control px-3 text-xs font-medium text-fg">Hủy</button>
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                          <button type="button" onClick={() => { onGoogleDisconnect(account.email); setDisconnectEmail(null); }} className="h-11 rounded-[8px] bg-alert px-3 text-xs font-semibold text-white sm:h-8">Xác nhận xóa cục bộ</button>
+                          <button type="button" onClick={() => setDisconnectEmail(null)} className="h-11 rounded-[8px] border border-line-control px-3 text-xs font-medium text-fg sm:h-8">Hủy</button>
                         </div>
                       ) : (
-                        <button type="button" onClick={() => setDisconnectEmail(account.email)} className="h-8 rounded-[8px] border border-alert/35 px-3 text-xs font-medium text-alert hover:bg-alert/10">Ngắt liên kết</button>
+                        <button type="button" onClick={() => setDisconnectEmail(account.email)} className="h-11 w-full rounded-[8px] border border-alert/35 px-3 text-xs font-medium text-alert hover:bg-alert/10 sm:h-8 sm:w-auto">Ngắt liên kết</button>
                       )}
                     </div>
                   ))}
@@ -387,7 +414,7 @@ export function SettingsWorkspace({
                 <button
                   type="button"
                   onClick={onAddCalendar}
-                  className="inline-flex h-9 items-center gap-2 rounded-[8px] bg-action px-3 text-xs font-semibold text-on-action hover:bg-action-hover"
+                  className="inline-flex h-11 items-center gap-2 rounded-[8px] bg-action px-3 text-xs font-semibold text-on-action hover:bg-action-hover sm:h-9"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Thêm lịch
@@ -428,7 +455,7 @@ export function SettingsWorkspace({
                       type="button"
                       onClick={() => onEditCalendar(calendar)}
                       aria-label={`Sửa lịch ${calendar.name}`}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-fg-muted hover:bg-app hover:text-fg"
+                      className="icon-btn text-fg-muted hover:bg-app hover:text-fg"
                     >
                       <Pencil className="h-4 w-4" />
                     </button>
